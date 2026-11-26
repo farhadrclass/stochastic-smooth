@@ -1,0 +1,256 @@
+\RequirePackage{fix-cm}
+%
+%\documentclass{svjour3}                     % onecolumn (standard format)
+%\documentclass[smallcondensed]{svjour3}     % onecolumn (ditto)
+\documentclass[smallextended]{svjour3}       % onecolumn (second format)
+%\documentclass[twocolumn]{svjour3}          % twocolumn
+%
+% \usepackage[
+%   createShortEnv,
+%   conf={one big link},
+%   commandRef=Cref,
+% ]{proof-at-the-end}
+\usepackage{booktabs}
+% see https://github.com/leo-colisson/proof-at-the-end/issues/18
+% \pratendSetGlobal{
+%   text proof={\string\pratendRef{thm:prAtEnd\pratendcountercurrent}},
+%   % text proof={},
+% }
+\let\proof\undefined
+\let\endproof\undefined
+% \let\qed\undefined
+% \let\smartqed\undefined
+% \let\squareforqed\undefined
+\usepackage{amsthm}
+
+\makeatletter
+\def\thmt@innercounters{section,equation,theorem}
+\makeatother
+
+% Defines a new environment that automatically adds the space
+% to fix https://github.com/leo-colisson/proof-at-the-end/issues/14
+% \NewDocumentEnvironment{proofEE}{O{}+b}{%
+%   \begin{proofE}[#1]%
+%     #2\space
+%   \end{proofE}
+% }{}
+\usepackage{springerpaper}
+%
+\usepackage[hyperpageref]{backref}
+\renewcommand*{\backref}[1]{}% for backref < 1.33 necessary
+\renewcommand*{\backrefalt}[4]{%
+\ifcase #1 %
+No citations.%
+\or
+\marginpar{\tiny cited on p. #2}%
+\else
+\marginpar{\tiny cited on pp. #2}%
+\fi
+}
+%
+% Local definitions
+%
+% https://tex.stackexchange.com/a/4881/2701
+\makeatletter
+\newcommand*{\eqdef}{\mathrel{\vcenter{\baselineskip0.5ex \lineskiplimit0pt
+                     \hbox{\scriptsize.}\hbox{\scriptsize.}}}%
+                     =}
+\makeatother
+\newcommand{\kappacpl}{\kappa_{\textup{cp}, l}}
+\newcommand{\kappacpu}{\kappa_{\textup{cp}, u}}
+\newcommand{\skcp}{s_{k, \textup{cp}}}
+\newcommand{\varphicp}{\varphi_{\textup{cp}}}
+\newcommand{\xicp}{\xi_{\textup{cp}}}
+\newcommand{\xikcp}{\xi_{k, \textup{cp}}}
+\newcommand{\alphakCG}{\alpha_k^{\text{\tiny CG}}}
+\newcommand{\alphakCR}{\alpha_k^{\text{\tiny CR}}}
+\newcommand{\alphakcp}{\alpha_{k, \textup{cp}}}
+\newcommand{\skCG}{s_k^{\text{\tiny CG}}}
+\newcommand{\skCR}{s_k^{\text{\tiny CR}}}
+\newcommand{\rhols}{\rho_{\textup{ls}}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calSpos}{\calS_{> 0}}
+\newcommand{\calSneg}{\calS_{\leq 0}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\cupdot}{\mathbin{\mathaccent\cdot\cup}}
+%
+% For the Cahier du GERAD.
+%
+% \renewcommand{\year}{2022}     % If you don't want the current year.
+\newcommand{\cahiernumber}{81}  % Insert your Cahier du GERAD number.
+%
+\usepackage[T1]{fontenc}   % gives mathptmx a Times text font under LuaLaTeX
+\usepackage{mathptmx}      % use Times fonts if available on your TeX system
+
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{tikzscale}
+\usetikzlibrary{external}
+\graphicspath{%
+    {figs/generated/}%
+    {figs/}%
+}
+\tikzexternalize[optimize=false, prefix=figs/generated/]  % must compile with -shell-escape !
+% tikz-generated PDFs should have the same name as the source tikz file
+\newcommand*{\includetikzgraphics}[2][]{%
+  \tikzsetnextfilename{#2}%
+  \includegraphics[#1]{#2.tikz}%
+}
+
+% compile TikZ figures with LuaLaTeX to avoid running out of memory
+\tikzset{external/system call={lualatex \tikzexternalcheckshellescape
+      -halt-on-error
+      -interaction=batchmode
+      -jobname "\image" "\texsource"}}%chktex 18
+
+% uncomment the following to simply include the generated PDFs
+% \newcommand*{\includetikzgraphics}[2][]{%
+%       \includegraphics[#1]{#2}
+% }
+
+% prevent TODO notes from being exported by \tikzexternalize
+% and weird effects to happen as a consequence
+% https://tex.stackexchange.com/questions/42486/todonotes-and-tikzexternalize
+\makeatletter
+\renewcommand{\todo}[2][]{\tikzexternaldisable\@todo[#1]{#2}\tikzexternalenable}
+\makeatother
+%
+% insert here the call for the packages your document requires
+%\usepackage{latexsym}
+% etc.
+\renewcommand{\theenumi}{(\arabic{enumi})}
+%
+% please place your own definitions here and don't use \def but
+% \newcommand{}{}
+\spdefaulttheorem{problemassumption}{Problem Assumption}{\bf}{\it}%chktex 6
+\spdefaulttheorem{modelassumption}{Model Assumption}{\bf}{\it}%chktex 6
+\spdefaulttheorem{stepassumption}{Step Assumption}{\bf}{\it}%chktex 6
+\spdefaulttheorem{assumption}{Assumption}{\bf}{\it}%chktex 6
+\crefname{problemassumption}{Problem Assumption}{Problem Assumptions}
+\Crefname{problemassumption}{Problem Assumption}{Problem Assumptions}
+\crefname{modelassumption}{Model Assumption}{Model Assumptions}
+\Crefname{modelassumption}{Model Assumption}{Model Assumptions}
+\crefname{stepassumption}{Step Assumption}{Step Assumptions}
+\Crefname{stepassumption}{Step Assumption}{Step Assumptions}
+\Crefname{assumption}{Assumption}{Assumptions}
+\Crefname{section}{Section}{Sections}
+\crefname{section}{\S}{\S}
+\Crefname{subsection}{Section}{Sections}
+\crefname{subsection}{\S}{\S}
+% Insert the name of "your journal" with
+\journalname{Mathematical Programming Computation}
+%
+\def\thistitle{TBD}
+\def\authorFR{Farhad Rahbarnia}
+\def\authorDM{Dominique Monnet}
+\def\authorDPO{Dominique Orban}
+\newcommand\nsercACK[1]{was partially supported by NSERC Discovery Grant RGPIN–#1}
+% Meta-information for the PDF file generated..
+\hypersetup{
+  pdftitle={\thistitle},
+  pdfauthor={\authorFR{} and \authorDM{} \and \authorDPO{}},
+  % pdfsubject={Unconstrained Optimization},
+  % pdfkeywords={Unconstrained optimization, Modified quasi-Newton methods, Regularization methods, Nonpositive curvature, Worst-case complexity, Julia},
+}
+%
+\begin{document}
+
+\title{%
+  \thistitle
+  \thanks{%
+    \authorFR{} was partially supported by Alexander Graham Bell Canada Graduate Scholarships - Doctoral number 568744-2022.%chktex 8
+    \authorDPO{} \nsercACK{2020–06535}.
+  }
+}
+% \subtitle{%
+%   Do you have a subtitle?\\ If so, write it here
+% }
+
+\titlerunning{TBD}        % if too long for running head
+
+\author{\authorFR{} \and
+  \authorDM{} \and
+  \authorDPO{}}
+
+%\authorrunning{Short form of author list} % if too long for running head
+
+\institute{%
+  \authorFR{} \at
+  GERAD and Department of Mathematics and Industrial Engineering, Polytechnique Montr\'eal.
+  \email{farhad.rahbarnia@polymtl.ca}
+  % \emph{Present address:} of F. Author  %  if needed
+  \and
+  \authorDM{} \at
+  Université de Rennes, INSA Rennes, CNRS, IRMAR-UMR 6625, F-35000 Rennes, France.
+  \email{dominique.monnet@insa-rennes.fr}
+  \and
+  \authorDPO{} \at
+  GERAD and Department of Mathematics and Industrial Engineering, Polytechnique Montr\'eal.
+  \email{dominique.orban@gerad.ca}           %  \\
+}
+
+\date{Received: date / Accepted: date}
+% The correct dates will be entered by the editor
+
+\linenumbers
+\pagestyle{myheadings}
+
+\maketitle
+\thispagestyle{mytitlepage}
+
+\begin{abstract}
+   
+  \keywords{%
+    Unconstrained optimization\and
+     
+    Julia.
+  }
+\end{abstract}
+% \PACS{PACS code1 \and PACS code2 \and more}
+% \subclass{MSC code1 \and MSC code2 \and more}
+ 
+% \subclass{90C30 \and 90C53 \and 90C06 \and 65K05 \and 90C60}
+
+% Pour le cahier du GERAD.
+%\begin{resume}
+%
+%\end{resume}
+%\textbf{Mots cl\'es :}
+
+\section{Introduction}
+ 
+
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{abbrv,stochastic-smooth}
+\normalsize
+
+\section*{Declarations}
+
+\paragraph{Conflict of interest}
+ 
+
+\paragraph{Availability of data and materials}
+ 
+
+\paragraph{Code availability}
+ 
+
+% \appendix
+%
+% \section{Supplementary Material}
+
+\newpage
+
+\hypertarget{contents}{}  % so clicking on [toc] in the header leads here
+\scriptsize
+\tableofcontents
+% \listoffigures
+% \listoftodos
+\normalsize
+
+\end{document}
+% end of file template.tex
+
