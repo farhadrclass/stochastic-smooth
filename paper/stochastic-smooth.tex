@@ -5,35 +5,15 @@
 \documentclass[smallextended]{svjour3}       % onecolumn (second format)
 %\documentclass[twocolumn]{svjour3}          % twocolumn
 %
-% \usepackage[
-%   createShortEnv,
-%   conf={one big link},
-%   commandRef=Cref,
-% ]{proof-at-the-end}
 \usepackage{booktabs}
-% see https://github.com/leo-colisson/proof-at-the-end/issues/18
-% \pratendSetGlobal{
-%   text proof={\string\pratendRef{thm:prAtEnd\pratendcountercurrent}},
-%   % text proof={},
-% }
 \let\proof\undefined
 \let\endproof\undefined
-% \let\qed\undefined
-% \let\smartqed\undefined
-% \let\squareforqed\undefined
 \usepackage{amsthm}
 
 \makeatletter
 \def\thmt@innercounters{section,equation,theorem}
 \makeatother
 
-% Defines a new environment that automatically adds the space
-% to fix https://github.com/leo-colisson/proof-at-the-end/issues/14
-% \NewDocumentEnvironment{proofEE}{O{}+b}{%
-%   \begin{proofE}[#1]%
-%     #2\space
-%   \end{proofE}
-% }{}
 \usepackage{springerpaper}
 %
 \usepackage[hyperpageref]{backref}
@@ -56,74 +36,35 @@ No citations.%
                      \hbox{\scriptsize.}\hbox{\scriptsize.}}}%
                      =}
 \makeatother
-\newcommand{\kappacpl}{\kappa_{\textup{cp}, l}}
-\newcommand{\kappacpu}{\kappa_{\textup{cp}, u}}
+% Macros from r2n-smooth.tex, used when citing R2N's conditions.
 \newcommand{\skcp}{s_{k, \textup{cp}}}
 \newcommand{\varphicp}{\varphi_{\textup{cp}}}
 \newcommand{\xicp}{\xi_{\textup{cp}}}
 \newcommand{\xikcp}{\xi_{k, \textup{cp}}}
-\newcommand{\alphakCG}{\alpha_k^{\text{\tiny CG}}}
-\newcommand{\alphakCR}{\alpha_k^{\text{\tiny CR}}}
-\newcommand{\alphakcp}{\alpha_{k, \textup{cp}}}
-\newcommand{\skCG}{s_k^{\text{\tiny CG}}}
-\newcommand{\skCR}{s_k^{\text{\tiny CR}}}
-\newcommand{\rhols}{\rho_{\textup{ls}}}
-\newcommand{\calS}{\mathcal{S}}
-\newcommand{\calSpos}{\calS_{> 0}}
-\newcommand{\calSneg}{\calS_{\leq 0}}
-\newcommand{\calU}{\mathcal{U}}
-\newcommand{\cupdot}{\mathbin{\mathaccent\cdot\cup}}
 %
 % For the Cahier du GERAD.
 %
-% \renewcommand{\year}{2022}     % If you don't want the current year.
-\newcommand{\cahiernumber}{81}  % Insert your Cahier du GERAD number.
+\newcommand{\cahiernumber}{XX}  % Insert your Cahier du GERAD number.
 %
-\usepackage[T1]{fontenc}   % gives mathptmx a Times text font under LuaLaTeX
-\usepackage{mathptmx}      % use Times fonts if available on your TeX system
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
 
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{groupplots}
-\usepackage{tikzscale}
-\usetikzlibrary{external}
-\graphicspath{%
-    {figs/generated/}%
-    {figs/}%
-}
-\tikzexternalize[optimize=false, prefix=figs/generated/]  % must compile with -shell-escape !
-% tikz-generated PDFs should have the same name as the source tikz file
-\newcommand*{\includetikzgraphics}[2][]{%
-  \tikzsetnextfilename{#2}%
-  \includegraphics[#1]{#2.tikz}%
-}
-
-% compile TikZ figures with LuaLaTeX to avoid running out of memory
-\tikzset{external/system call={lualatex \tikzexternalcheckshellescape
-      -halt-on-error
-      -interaction=batchmode
-      -jobname "\image" "\texsource"}}%chktex 18
-
-% uncomment the following to simply include the generated PDFs
+% Figures: enable as in r2n-smooth.tex once figures exist
+% (requires -shell-escape and LuaLaTeX for the externalized TikZ figures).
+% \usepackage{tikz}
+% \usepackage{pgfplots}
+% \pgfplotsset{compat=1.18}
+% \usepgfplotslibrary{groupplots}
+% \usepackage{tikzscale}
+% \usetikzlibrary{external}
+% \graphicspath{{figs/generated/}{figs/}}
+% \tikzexternalize[optimize=false, prefix=figs/generated/]
 % \newcommand*{\includetikzgraphics}[2][]{%
-%       \includegraphics[#1]{#2}
+%   \tikzsetnextfilename{#2}%
+%   \includegraphics[#1]{#2.tikz}%
 % }
 
-% prevent TODO notes from being exported by \tikzexternalize
-% and weird effects to happen as a consequence
-% https://tex.stackexchange.com/questions/42486/todonotes-and-tikzexternalize
-\makeatletter
-\renewcommand{\todo}[2][]{\tikzexternaldisable\@todo[#1]{#2}\tikzexternalenable}
-\makeatother
-%
-% insert here the call for the packages your document requires
-%\usepackage{latexsym}
-% etc.
 \renewcommand{\theenumi}{(\arabic{enumi})}
-%
-% please place your own definitions here and don't use \def but
-% \newcommand{}{}
 \spdefaulttheorem{problemassumption}{Problem Assumption}{\bf}{\it}%chktex 6
 \spdefaulttheorem{modelassumption}{Model Assumption}{\bf}{\it}%chktex 6
 \spdefaulttheorem{stepassumption}{Step Assumption}{\bf}{\it}%chktex 6
@@ -134,25 +75,89 @@ No citations.%
 \Crefname{modelassumption}{Model Assumption}{Model Assumptions}
 \crefname{stepassumption}{Step Assumption}{Step Assumptions}
 \Crefname{stepassumption}{Step Assumption}{Step Assumptions}
+\crefname{assumption}{Assumption}{Assumptions}
 \Crefname{assumption}{Assumption}{Assumptions}
 \Crefname{section}{Section}{Sections}
 \crefname{section}{\S}{\S}
 \Crefname{subsection}{Section}{Sections}
 \crefname{subsection}{\S}{\S}
+\crefname{remark}{Remark}{Remarks}
+
+% =====================================================================
+% MARKUP --- set \showchangesfalse to typeset the clean text.
+% \tdo{}    green inline to-do (what is missing at that place)
+% notebox   green box: explanations and to-do lists
+% \fix{}    red: changed text in a revision round
+% editbox   red box: an edit (what changed, why, how)
+% With \showchangesfalse, \tdo, notebox and editbox vanish and \fix is black.
+% =====================================================================
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{environ}
+\definecolor{editred}{RGB}{170,0,0}
+\definecolor{todogreen}{RGB}{0,105,45}
+\newif\ifshowchanges
+\showchangestrue % \showchangesfalse typesets the clean text
+\ifshowchanges
+  \newcommand{\fix}[1]{{\color{editred}#1}}
+  \newcommand{\tdo}[1]{{\color{todogreen}\footnotesize\textsf{[TODO: #1]}}}
+  \newtcolorbox{editbox}[1]{breakable,enhanced,colback=red!3,colframe=red!70!black,
+    fonttitle=\bfseries\small\hypersetup{linkcolor=white,citecolor=white},fontupper=\small,title={Edit --- #1},left=3pt,right=3pt,top=2pt,bottom=2pt}
+  \newtcolorbox{notebox}[1]{breakable,enhanced,colback=green!4,colframe=green!40!black,
+    fonttitle=\bfseries\small\hypersetup{linkcolor=white,citecolor=white},fontupper=\small,title={#1},left=3pt,right=3pt,top=2pt,bottom=2pt}
+\else
+  \newcommand{\fix}[1]{#1}
+  \newcommand{\tdo}[1]{}
+  \NewEnviron{editbox}[1]{}
+  \NewEnviron{notebox}[1]{}
+\fi
+\newcommand{\what}{\textbf{What.}~}
+\newcommand{\why}{\textbf{Why.}~}
+\newcommand{\how}{\textbf{How.}~}
+\newcommand{\task}{\item[$\square$]}
+\newcommand{\done}{\item[$\boxtimes$]}
+% =====================================================================
+
+\newcommand{\set}[1]{\mathbb{#1}}
+\newcommand{\grad}{\nabla f}
+\newcommand{\grd}{d}
+\newcommand{\grm}{m_\grd}
+\newcommand{\hess}{H}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\flow}{f_{low}}
+\newcommand{\cpoint}{s^C}
+\newcommand{\betamom}{\beta_1}
+\newcommand{\betarms}{\beta_2}
+\newcommand{\betasatk}[1]{\tilde{\beta}_{#1}}
+\newcommand{\beff}[1]{\beta^{\mathrm{eff}}_{#1}}
+\newcommand{\grda}{\grd^A}
+\newcommand{\mom}{b}
+\newcommand{\grma}{\grm^A}
+\newcommand{\hessa}{\hess^A}
+\newcommand{\epsAdam}{\epsilon_v}
+\newcommand{\E}{\set{E}}
+\newcommand{\hmax}{\bar h}
+\newcommand{\algname}{TRAdam}   % rename before submission (collides with Tadam)
+\newcommand{\rtwoadam}{R2Adam}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calU}{\mathcal{U}}
+\newcommand{\sigmabar}{\bar{\sigma}}
+\newcommand{\sigmamax}{\sigma_{\max}}
+\newcommand{\Gbar}{G}
+
 % Insert the name of "your journal" with
 \journalname{Mathematical Programming Computation}
 %
-\def\thistitle{TBD}
+\def\thistitle{R2Adam: Adam as a Regularized Quasi-Newton Method with Global Convergence Guarantees}
 \def\authorFR{Farhad Rahbarnia}
 \def\authorDM{Dominique Monnet}
 \def\authorDPO{Dominique Orban}
 \newcommand\nsercACK[1]{was partially supported by NSERC Discovery Grant RGPIN–#1}
-% Meta-information for the PDF file generated..
 \hypersetup{
   pdftitle={\thistitle},
   pdfauthor={\authorFR{} and \authorDM{} \and \authorDPO{}},
-  % pdfsubject={Unconstrained Optimization},
-  % pdfkeywords={Unconstrained optimization, Modified quasi-Newton methods, Regularization methods, Nonpositive curvature, Worst-case complexity, Julia},
+  pdfsubject={Unconstrained Optimization},
+  pdfkeywords={Adam, Regularization methods, Momentum, Worst-case complexity, Physics-informed neural networks, Julia},
 }
 %
 \begin{document}
@@ -160,27 +165,21 @@ No citations.%
 \title{%
   \thistitle
   \thanks{%
-    \authorFR{} was partially supported by Alexander Graham Bell Canada Graduate Scholarships - Doctoral number 568744-2022.%chktex 8
+    \authorFR{} was partially supported by Alexander Graham Bell Canada Graduate Scholarships - Doctoral number 568744-2022. %chktex 8
     \authorDPO{} \nsercACK{2020–06535}.
   }
 }
-% \subtitle{%
-%   Do you have a subtitle?\\ If so, write it here
-% }
 
-\titlerunning{TBD}        % if too long for running head
+\titlerunning{R2Adam: Adam as a Regularized Quasi-Newton Method}
 
 \author{\authorFR{} \and
   \authorDM{} \and
   \authorDPO{}}
 
-%\authorrunning{Short form of author list} % if too long for running head
-
 \institute{%
   \authorFR{} \at
   GERAD and Department of Mathematics and Industrial Engineering, Polytechnique Montr\'eal.
   \email{farhad.rahbarnia@polymtl.ca}
-  % \emph{Present address:} of F. Author  %  if needed
   \and
   \authorDM{} \at
   Université de Rennes, INSA Rennes, CNRS, IRMAR-UMR 6625, F-35000 Rennes, France.
@@ -188,11 +187,10 @@ No citations.%
   \and
   \authorDPO{} \at
   GERAD and Department of Mathematics and Industrial Engineering, Polytechnique Montr\'eal.
-  \email{dominique.orban@gerad.ca}           %  \\
+  \email{dominique.orban@gerad.ca}
 }
 
 \date{Received: date / Accepted: date}
-% The correct dates will be entered by the editor
 
 \linenumbers
 \pagestyle{myheadings}
@@ -201,26 +199,427 @@ No citations.%
 \thispagestyle{mytitlepage}
 
 \begin{abstract}
-   
+  \tdo{five sentences: Adam and its drawbacks; Adam's step minimizes a quadratic model in Adam's metric; regularization in that metric gives learning rate \(1/(1+\sigma_k)\), updated by R2N's ratio test; closed-form damping of the momentum; global convergence and \(O(\epsilon^{-2})\) complexity; one sentence on PINN and CUTEst results with numbers.}
   \keywords{%
-    Unconstrained optimization\and
-     
+    Adam\and
+    Regularization methods\and
+    Momentum\and
+    Worst-case complexity\and
+    Physics-informed neural networks\and
     Julia.
   }
+  % \subclass{49M37 \and 65K05 \and 68T07 \and 90C30}
 \end{abstract}
-% \PACS{PACS code1 \and PACS code2 \and more}
-% \subclass{MSC code1 \and MSC code2 \and more}
- 
-% \subclass{90C30 \and 90C53 \and 90C06 \and 65K05 \and 90C60}
 
-% Pour le cahier du GERAD.
-%\begin{resume}
-%
-%\end{resume}
-%\textbf{Mots cl\'es :}
-
+% =====================================================================
 \section{Introduction}
- 
+\label{sec:intro}
+
+\tdo{Adam and its two drawbacks: a tuned learning rate, and no convergence guarantee in general \citep{kingma-ba-2015,reddi-kale-kumar-2018}.}
+
+\tdo{The model view: Adam's step minimizes a quadratic model in Adam's metric (at most four sentences).}
+
+\tdo{Regularization (this paper) and trust region (\Cref{sec:deterministic}) give the same family of steps (at most four sentences).}
+
+\tdo{Why PINNs: full batch, least squares, Adam is the default, accuracy matters (at most four sentences).}
+
+\subsection*{Contributions}
+\label{sec:contributions}
+
+\tdo{four or five items, in order of importance.}
+
+\subsection*{Related Research}
+\label{sec:related}
+
+\tdo{R2N and regularization methods \citep{rahbarnia-monnet-orban-2026,diouane-habiboullah-orban-2024b,leconte-orban-2026,diouane-habiboullah-orban-2026}.}
+
+\tdo{Globalized adaptive methods: line search with SGD, AdaGrad and AMSGrad \citep{vaswani-etal-2019,vaswani-etal-2020}.}
+
+\tdo{Adam variants: AMSGrad, AdaBound, AdaBelief \citep{reddi-kale-kumar-2018,luo-xiong-liu-sun-2019,zhuang-etal-2020}; Tadam \citep{yang-cho-lee-2023} (read it before describing it).}
+
+\tdo{Second-order methods in deep learning \citep{martens-2010,xu-roosta-mahoney-2020}, and PINN optimizers \citep{raissi-perdikaris-karniadakis-2019,krishnapriyan-etal-2021,muller-zeinhofer-2023,rathore-etal-2024}.}
+
+\tdo{Software: NeuralPDE.jl \citep{zubov-etal-2021}, Lux.jl \citep{pal-lux-2023}, FluxNLPModels.jl \citep{rahbarnia-raynaud-2023}, JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}.}
+
+\subsection*{Organization of the Paper}
+\label{sec:organization}
+
+\tdo{one line per section.}
+
+\subsection*{Notation}
+\label{sec:notation}
+
+\tdo{\(\|\cdot\|\), \(\|s\|_{D}\), \(\|g\|_{D^{-1}}\), \(\odot\), \(\diag\), \(\eqdef\).}
+
+% =====================================================================
+\section{Background}
+\label{sec:background}
+
+\tdo{the problem \(\min f(x)\), \(f\) continuously differentiable and bounded below.}
+
+\subsection{Adam}
+\label{sec:adam}
+
+\begin{algorithm}[ht]
+  \caption[Adam]{%
+    \label{alg:Adam}
+    Adam.
+  }
+  \begin{algorithmic}[1]
+    \State \tdo{Adam with bias correction: \(\beta_1\), \(\beta_2\), \(\epsAdam\), \(\widehat\mom_k\), \(\widehat v_k\).}
+  \end{algorithmic}
+\end{algorithm}
+
+\tdo{the two drawbacks, with references.}
+
+\subsection{Adam's Moments and Metric}
+\label{sec:prelim}
+
+\tdo{\(j\) counts the accepted moment updates; Adam's metric \(\hessa_k\).}
+
+\begin{equation}
+  \label{eq:beff}
+  \text{\tdo{Adam's recursion for the bias-corrected momentum, with coefficient \(\beff{j}\)}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:gr_Adam}
+  \text{\tdo{damped momentum with coefficient \(\betasatk{k} \in [0,\beff{j}]\)}}
+\end{equation}
+
+\begin{lemma}[Bounded metric]
+  \label{lem:H_bounded}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{lemma}[Bounded gradients without a level-set assumption]
+  \label{lem:bounded-grad}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\subsection{The Regularized Quasi-Newton Method R2N}
+\label{sec:r2n}
+
+\begin{equation}
+  \label{eq:r2n-model}
+  \text{\tdo{R2N's model and regularized model}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:r2n-rho}
+  \text{\tdo{ratio \(\rho_k\), measured against the unregularized model}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:r2n-cauchy}
+  \text{\tdo{sufficient decrease \(\xi \ge \tau\,\xicp\)}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:r2n-safeguard}
+  \text{\tdo{safeguard \(\|s_k\| \le \theta_2\|\skcp\|\)}}
+\end{equation}
+
+\tdo{update of \(\sigma_k\); cite the equation and algorithm numbers of \citet{rahbarnia-monnet-orban-2026} exactly.}
+
+% =====================================================================
+\section{Adam's Step as a Regularized Model Minimizer}
+\label{sec:r2adam}
+
+\begin{equation}
+  \label{eq:r2adam-ak}
+  \text{\tdo{\(D_k\), \(a_k\), \(c_k\)}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:r2adam-phi}
+  \text{\tdo{model \(\varphi_k\), used to measure progress}}
+\end{equation}
+
+\begin{equation}
+  \label{eq:r2adam-psi}
+  \text{\tdo{regularized model \(\psi_k\), used to compute the step}}
+\end{equation}
+
+\begin{lemma}[Closed-form step]
+  \label{lem:r2adam-step}
+  \tdo{statement.}
+  \begin{equation}
+    \label{eq:r2adam-step}
+    \text{\tdo{step}}
+  \end{equation}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{definition}[Gradient-related direction in Adam's metric]
+  \label{def:r2adam-gr}
+  \tdo{definition.}
+\end{definition}
+
+\tdo{relation with R2N's Definition~1.}
+
+% =====================================================================
+\section{Step Conditions and Exact Damping}
+\label{sec:r2adam-damping}
+
+\begin{definition}[Step conditions]
+  \label{def:r2adam-sd}
+  \tdo{definition.}
+  \begin{align}
+    \label{eq:r2adam-sd}
+    & \text{\tdo{sufficient decrease}} \\
+    \label{eq:r2adam-sb}
+    & \text{\tdo{step bound}}
+  \end{align}
+\end{definition}
+
+\begin{lemma}[The Cauchy step satisfies the step conditions]
+  \label{lem:r2adam-cauchy}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{equation}
+  \label{eq:stable-root}
+  \text{\tdo{stable formula for the largest root, all cases}}
+\end{equation}
+
+\begin{lemma}[Exact damping]
+  \label{lem:exact-damping}
+  \tdo{statement.}
+  \begin{equation}
+    \label{eq:exact-damping}
+    \text{\tdo{damping coefficient \(\betasatk{k}\)}}
+  \end{equation}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{corollary}[Link with gradient-relatedness]
+  \label{cor:r2adam-gr}
+  \tdo{statement.}
+\end{corollary}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{remark}[Cost of damping]
+  \label{rem:damping-cost}
+  \tdo{no oracle call.}
+\end{remark}
+
+% =====================================================================
+\section{Algorithm Statement}
+\label{sec:r2adam-alg}
+
+\begin{algorithm}[ht]
+  \caption[R2Adam]{%
+    \label{alg:r2adam}
+    \rtwoadam: Adam as a regularized quasi-Newton method.
+  }
+  \begin{algorithmic}[1]
+    \State \tdo{parameters, initialization, step, ratio, acceptance, moment update, update of \(\sigma_k\).}
+  \end{algorithmic}
+\end{algorithm}
+
+\tdo{why the moments are updated only on successful iterations.}
+
+\begin{table}[ht]
+  \centering
+  \caption{Default parameters of \rtwoadam.}
+  \label{tab:r2adam-params}
+  \tdo{table.}
+\end{table}
+
+% =====================================================================
+\section{Convergence Analysis}
+\label{sec:r2adam-convergence}
+
+\begin{problemassumption}
+  \label{asm:r2adam-remainder}
+  \tdo{statement.}
+\end{problemassumption}
+
+\begin{lemma}[Very successful iterations]
+  \label{lem:r2adam-success}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{lemma}[Bounded regularization parameter]
+  \label{lem:r2adam-sigma}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{theorem}[Global convergence and complexity of \rtwoadam]
+  \label{th:r2adam-det}
+  \tdo{statement.}
+\end{theorem}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{remark}[What the constants say]
+  \label{rem:r2adam-constants}
+  \tdo{remark.}
+\end{remark}
+
+% =====================================================================
+\section{Variants}
+\label{sec:r2adam-variants}
+
+\begin{proposition}[Euclidean regularization is an instance of R2N]
+  \label{prop:r2adam-e}
+  \tdo{statement.}
+\end{proposition}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\tdo{one sentence comparing with AdaBound.}
+
+\begin{remark}[\(B_k = 0\): R2 in Adam's metric]
+  \label{rem:r2-metric}
+  \tdo{remark.}
+\end{remark}
+
+\begin{remark}[Trust region versus regularization]
+  \label{rem:tr-vs-reg}
+  \tdo{remark; cite~\eqref{eq:Hnorm_step}.}
+\end{remark}
+
+% =====================================================================
+\section{Application: Physics-Informed Neural Networks}
+\label{sec:pinns}
+
+\subsection{PINNs as Nonlinear Least Squares}
+\label{sec:pinns-nls}
+
+\begin{equation}
+  \label{eq:pinn-residual}
+  \text{\tdo{residual \(F\) and \(f = \tfrac12\|F\|^2\)}}
+\end{equation}
+
+\subsection{Assumptions}
+\label{sec:pinns-assumptions}
+
+\begin{problemassumption}
+  \label{asm:pinn}
+  \tdo{statement.}
+\end{problemassumption}
+
+\tdo{when the assumptions of \Cref{th:r2adam-det} hold for PINNs.}
+
+\subsection{Second Phase: R2NLS}
+\label{sec:pinns-r2nls}
+
+\tdo{R2NLS \citep{rahbarnia-monnet-orban-2026,levenberg-1944,marquardt-1963}, and the rule for switching from \rtwoadam{} to R2NLS.}
+
+% =====================================================================
+\section{Implementation and Numerical Experiments}
+\label{sec:numerics}
+
+\subsection{Implementation and Benchmark Setup}
+\label{sec:implementation}
+
+\tdo{JSOSolvers.jl, LuxNLPModels.jl, versions, hardware.}
+
+\subsection{Algorithm Parameters and Tolerances}
+\label{sec:parameters}
+
+\tdo{parameters and stopping tolerances of every method.}
+
+\subsection{Performance Metrics}
+\label{sec:metrics}
+
+\tdo{performance profiles, relative \(L^2\) error, oracle counts, seeds and intervals.}
+
+\subsection{CUTEst Problems}
+\label{sec:exp-cutest}
+
+\begin{figure}[ht]
+  \centering
+  \tdo{figure.}
+  \caption{Performance profiles on CUTEst problems.}
+  \label{fig:cutest-profiles}
+\end{figure}
+
+\subsection{Full-Batch PINNs}
+\label{sec:exp-pinns}
+
+\begin{table}[ht]
+  \centering
+  \caption{Relative \(L^2\) errors on the PINN benchmark.}
+  \label{tab:pinn-errors}
+  \tdo{table.}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \tdo{figure.}
+  \caption{Loss and relative \(L^2\) error against oracle calls on the PINN benchmark.}
+  \label{fig:pinn-curves}
+\end{figure}
+
+\subsection{Sensitivity to the Initial Regularization Parameter}
+\label{sec:exp-sensitivity}
+
+\begin{figure}[ht]
+  \centering
+  \tdo{figure.}
+  \caption{Final error of \rtwoadam{} against \(\sigma_0\) and of Adam against its learning rate.}
+  \label{fig:sensitivity}
+\end{figure}
+
+\subsection{Ablations}
+\label{sec:exp-ablations}
+
+\begin{table}[ht]
+  \centering
+  \caption{Ablations: damping, variants, and largest regularization parameter.}
+  \label{tab:ablations}
+  \tdo{table.}
+\end{table}
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\tdo{limitations.}
+
+\tdo{stochastic extension \citep{jin-scheinberg-xie-2024}.}
+
+% =====================================================================
+\subsection*{Use of AI Tools}
+\label{sec:ai}
+
+\tdo{section by section, as in the R2N paper.}
 
 \small
 \bibliographystyle{abbrvnat}
@@ -230,27 +629,143 @@ No citations.%
 \section*{Declarations}
 
 \paragraph{Conflict of interest}
- 
+\tdo{statement.}
 
 \paragraph{Availability of data and materials}
- 
+\tdo{benchmarks repository.}
 
 \paragraph{Code availability}
- 
+\tdo{JSOSolvers.jl version, LuxNLPModels.jl, scripts.}
 
-% \appendix
-%
-% \section{Supplementary Material}
+% =====================================================================
+\appendix
+
+\section{A Trust-Region Counterpart}
+\label{sec:deterministic}
+
+\subsection{Gradient-Like Trust-Region Algorithm}
+\label{sec:grtr}
+
+\begin{assumption}
+  \label{as:flow}
+  \tdo{statement.}
+\end{assumption}
+
+\begin{assumption}
+  \label{as:bounded_hessian}
+  \tdo{statement.}
+\end{assumption}
+
+\begin{definition}[Gradient-like direction]
+  \label{def:gradient-like}
+  \tdo{definition.}
+\end{definition}
+
+\begin{assumption}
+  \label{as:cauchy_decrease}
+  \tdo{statement.}
+\end{assumption}
+
+\begin{algorithm}[ht]
+  \caption[Gradient-like trust-region method]{%
+    \label{alg:grtr}
+    Gradient-like trust-region method.
+  }
+  \begin{algorithmic}[1]
+    \State \tdo{algorithm.}
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Convergence Analysis}
+\label{sec:conv_analysis_deterministic}
+
+\begin{lemma}
+  \label{lem:dot_prod}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{lemma}
+  \label{lem:cauchy_decrease}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{lemma}[Cauchy point along a direction with an angle condition]
+  \label{lem:angle-cauchy}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{theorem}
+  \label{th:grtr_det}
+  \tdo{statement.}
+\end{theorem}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\subsection{Gradient-Like Trust-Region Adam}
+\label{sec:tAdam_deterministic}
+
+\begin{equation}
+  \label{eq:gr_model_Adam}
+  \text{\tdo{Adam's model}}
+\end{equation}
+
+\begin{lemma}
+  \label{lem:damping}
+  \tdo{statement.}
+\end{lemma}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{algorithm}[ht]
+  \caption[\algname]{%
+    \label{alg:tAdam_deterministic}
+    \algname.
+  }
+  \begin{algorithmic}[1]
+    \State \tdo{algorithm.}
+  \end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}
+  \label{th:tAdam_det}
+  \tdo{statement.}
+\end{theorem}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\subsection{Choice of the Trust-Region Norm}
+\label{sec:clipping}
+
+\begin{equation}
+  \label{eq:Hnorm_step}
+  \text{\tdo{trust-region step in the \(\hessa_k\)-norm}}
+\end{equation}
+
+\tdo{\(\infty\)-norm against \(\hessa_k\)-norm.}
 
 \newpage
 
 \hypertarget{contents}{}  % so clicking on [toc] in the header leads here
 \scriptsize
 \tableofcontents
-% \listoffigures
-% \listoftodos
 \normalsize
 
 \end{document}
-% end of file template.tex
-
