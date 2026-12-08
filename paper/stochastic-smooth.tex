@@ -155,7 +155,7 @@ No citations.%
 \newcommand\nsercACK[1]{was partially supported by NSERC Discovery Grant RGPIN–#1}
 \hypersetup{
   pdftitle={\thistitle},
-  pdfauthor={\authorFR{} and \authorDM{} \and \authorDPO{}},
+  pdfauthor={\authorFR{}, \authorDM{} and \authorDPO{}},
   pdfsubject={Unconstrained Optimization},
   pdfkeywords={Adam, Regularization methods, Momentum, Worst-case complexity, Physics-informed neural networks, Julia},
 }
@@ -279,7 +279,7 @@ No citations.%
 
 \begin{equation}
   \label{eq:beff}
-  \text{\tdo{Adam's recursion for the bias-corrected momentum, with coefficient \(\beff{j}\)}}
+  \text{\tdo{Adam's recursion for the bias-corrected momentum, with coefficient \(\beff{j}\); \(\beff{1} = 0\)}}
 \end{equation}
 
 \begin{equation}
@@ -395,7 +395,7 @@ No citations.%
 
 \begin{equation}
   \label{eq:stable-root}
-  \text{\tdo{stable formula for the largest root, all cases}}
+  \text{\tdo{\(\mathrm{root}(p,q,r) = \sup\{\beta \ge 0 : p\beta^2+q\beta+r \le 0\}\), stable formula, all cases}}
 \end{equation}
 
 \begin{lemma}[Exact damping]
@@ -477,8 +477,17 @@ No citations.%
 
 \begin{theorem}[Global convergence and complexity of \rtwoadam]
   \label{th:r2adam-det}
-  \tdo{statement.}
+  \tdo{statement: either the algorithm stops with \(g_k = 0\), or \(\lim_{k\to\infty}\|g_k\| = 0\); complexity bounds.}
 \end{theorem}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
+\begin{corollary}[\Cref{th:r2adam-det} without global Lipschitz continuity]
+  \label{cor:r2adam-sublevel}
+  \tdo{statement: bounded sublevel set and \(f\) twice continuously differentiable instead of a globally Lipschitz gradient.}
+\end{corollary}
 
 \begin{proof}
   \tdo{proof.}
@@ -504,9 +513,18 @@ No citations.%
 
 \tdo{one sentence comparing with AdaBound.}
 
+\begin{proposition}[Euclidean variant: direct analysis]
+  \label{prop:r2adam-e-direct}
+  \tdo{statement: no Cauchy reset, bound free of \(1/\epsAdam\).}
+\end{proposition}
+
+\begin{proof}
+  \tdo{proof.}
+\end{proof}
+
 \begin{remark}[\(B_k = 0\): R2 in Adam's metric]
   \label{rem:r2-metric}
-  \tdo{remark.}
+  \tdo{remark; say why the step is well defined (\(\sigma_k > 0\)) and take \(\sigma_{\min} > 0\) in floating point.}
 \end{remark}
 
 \begin{remark}[Trust region versus regularization]
@@ -534,12 +552,12 @@ No citations.%
   \tdo{statement.}
 \end{problemassumption}
 
-\tdo{when the assumptions of \Cref{th:r2adam-det} hold for PINNs.}
+\tdo{why \Cref{th:r2adam-det} does not apply directly (the gradient is not globally Lipschitz), and why \Cref{cor:r2adam-sublevel} applies with weight decay.}
 
 \subsection{Second Phase: R2NLS}
 \label{sec:pinns-r2nls}
 
-\tdo{R2NLS \citep{rahbarnia-monnet-orban-2026,levenberg-1944,marquardt-1963}, and the rule for switching from \rtwoadam{} to R2NLS.}
+\tdo{R2NLS \citep{rahbarnia-monnet-orban-2026,levenberg-1944,marquardt-1963}, the rule for switching from \rtwoadam{} to R2NLS, and the re-initialization of \(\sigma\) at the switch (\(\sigma\) multiplies \(D_k\) in \rtwoadam{} but is added to \(J_k^TJ_k\) in R2NLS).}
 
 % =====================================================================
 \section{Implementation and Numerical Experiments}
@@ -725,7 +743,7 @@ No citations.%
 
 \begin{lemma}
   \label{lem:damping}
-  \tdo{statement.}
+  \tdo{statement; compute \(\beta_{\mathrm{II}}\) with the stable root formula~\eqref{eq:stable-root}.}
 \end{lemma}
 
 \begin{proof}
