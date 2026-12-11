@@ -215,41 +215,104 @@ No citations.%
 \section{Introduction}
 \label{sec:intro}
 
-\tdo{Adam and its two drawbacks: a tuned learning rate, and no convergence guarantee in general \citep{kingma-ba-2015,reddi-kale-kumar-2018}.}
+We consider the problem
+\begin{equation}
+  \label{eq:nlp}
+  \min_{x \in \R^n} \ f(x),
+\end{equation}
+where \(f : \R^n \to \R\) is continuously differentiable, and we solve it with a variant of Adam whose learning rate is set by the regularization mechanism of quasi-Newton methods.
+The Adam algorithm~\citep{kingma-ba-2015}, given by~\Cref{alg:Adam}, has established itself as one of the most widely used algorithms in machine learning.
+It scales the gradient coordinatewise by moving averages of past gradients and of their squares.
+Although Adam is efficient in practice, it suffers from two drawbacks:
+\begin{enumerate}
+  \item it is not guaranteed to converge, even for convex objectives: \citet{reddi-kale-kumar-2018} exhibit a simple convex problem on which it does not converge to the solution, and trace the failure to the exponential moving average of squared gradients;
+  \item its learning rate must be tuned, and is usually decreased by a hand-designed schedule.
+\end{enumerate}
 
-\tdo{The model view: Adam's step minimizes a quadratic model in Adam's metric (at most four sentences).}
+Adam's step is a multiple, the learning rate, of the minimizer of a quadratic model whose linear term is the bias-corrected momentum and whose Hessian is the diagonal matrix \(D_k = \diag(\sqrt{\widehat v_k}+\epsAdam)\) built from the second-moment estimate.
+We use \(D_k\) as a metric, not as curvature information.
+Adding the regularization \(\tfrac12\sigma_k\|s\|_{D_k}^2\) to that model leaves Adam's direction unchanged and turns the learning rate into \(1/(1+\sigma_k)\) (\Cref{lem:r2adam-step}).
+The learning rate can therefore be adapted by the update of \(\sigma_k\) of the regularized quasi-Newton method R2N \citep{rahbarnia-monnet-orban-2026}, which compares the decrease in \(f\) with the decrease predicted by a model and needs no schedule.
 
-\tdo{Regularization (this paper) and trust region (\Cref{sec:deterministic}) give the same family of steps (at most four sentences).}
+Because the momentum need not be a descent direction, no value of \(\sigma_k\) may yield a positive predicted decrease.
+We therefore damp the momentum by the largest coefficient for which the step satisfies R2N's sufficient-decrease and step-length conditions.
+That coefficient has a closed form, costs three inner products and no evaluation of \(f\) or its gradient, and equals Adam's own coefficient whenever Adam's step satisfies these conditions (\Cref{lem:exact-damping}).
 
-\tdo{Why PINNs: full batch, least squares, Adam is the default, accuracy matters (at most four sentences).}
+Regularization and trust regions are the two classical ways to globalize a model-based method \citep{conn-gould-toint-2000}.
+In Adam's metric, the regularized step and the trust-region step are both multiples of Adam's direction, and the two methods differ only in which quantity the ratio test adapts: the regularization parameter or the radius (\Cref{rem:tr-vs-reg}).
+We develop the regularized method, \rtwoadam, because it changes Adam's learning rate and nothing else.
+Its trust-region counterpart is given in \Cref{sec:deterministic}, where we also observe that an \(\infty\)-norm trust region can turn Adam into a sign method in the sense of \citet{bernstein-wang-azizzadenesheli-anandkumar-2018}.
+
+Our motivating application is the training of physics-informed neural networks (PINNs) \citep{raissi-perdikaris-karniadakis-2019}, in which a network is fitted to the residuals of a partial differential equation at a fixed set of collocation points, so that the loss is a deterministic nonlinear least-squares function.
+That loss is hard to minimize: the differential operator makes it ill-conditioned \citep{krishnapriyan-etal-2021,rathore-etal-2024}, and Adam followed by L-BFGS outperforms either method alone \citep{rathore-etal-2024}.
+Second-order methods reach errors several orders of magnitude below those of Adam \citep{muller-zeinhofer-2023}, but until recently scaled only to networks with a few thousand parameters \citep{dangel-muller-zeinhofer-2024}.
+\rtwoadam{} and R2NLS, the Levenberg--Marquardt variant of R2N, share the ratio test and the update of the regularization parameter, so that a first-order phase and a Gauss--Newton phase run within one algorithmic framework.
 
 \subsection*{Contributions}
 \label{sec:contributions}
 
-\tdo{four or five items, in order of importance.}
+\tdo{TODO.}
+\begin{enumerate}
+  \item \rtwoadam{} (\Cref{alg:r2adam}): Adam's direction with learning rate \(1/(1+\sigma_k)\), where \(\sigma_k\) is updated as in R2N; Adam's moments are updated only on accepted steps, and each iteration costs one evaluation of \(f\) in addition to Adam's gradient.
+  \item The exact damping of \Cref{lem:exact-damping}: the largest momentum coefficient for which the step satisfies R2N's sufficient-decrease and step-length conditions, in closed form.
+  \item Either \rtwoadam{} stops at a stationary point or \(\|\nabla f(x_k)\| \to 0\), and at most \(O(\epsilon^{-2})\) iterations are needed to bring \(\|\nabla f(x_k)\|\) below \(\epsilon\) (\Cref{th:r2adam-det}), when \(\nabla f\) is Lipschitz continuous or the initial sublevel set is bounded (\Cref{cor:r2adam-sublevel}); the latter covers PINNs trained with weight decay.
+  \item Two variants: with Euclidean regularization, \rtwoadam{} is an instance of R2N (\Cref{prop:r2adam-e}), and a direct analysis gives a complexity bound that does not depend on \(1/\epsAdam\) (\Cref{prop:r2adam-e-direct}); the trust-region counterpart is analyzed in \Cref{sec:deterministic}.
+  \item An implementation of \rtwoadam{} in JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}, the package LuxNLPModels.jl, which exposes Lux.jl models and PINN residuals as optimization models, and a computational study on CUTEst problems and PINNs.
+  \tdo{one sentence of results, with numbers; confirm the package name and repository of LuxNLPModels.jl.}
+\end{enumerate}
 
 \subsection*{Related Research}
 \label{sec:related}
 
-\tdo{R2N and regularization methods \citep{rahbarnia-monnet-orban-2026,diouane-habiboullah-orban-2024b,leconte-orban-2026,diouane-habiboullah-orban-2026}.}
+Quadratic regularization is a well-known alternative to trust-region methods \citep{conn-gould-toint-2000}, and goes back to the method of \citet{levenberg-1944} and \citet{marquardt-1963} for nonlinear least squares.
+R2N \citep{rahbarnia-monnet-orban-2026} is a regularized quasi-Newton method whose global convergence analysis builds on that of \citet{diouane-habiboullah-orban-2024b} and allows model Hessians to grow unbounded at a controlled rate; R2NLS is its Levenberg--Marquardt variant.
+The complexity of trust-region methods with unbounded Hessian approximations is studied by \citet{leconte-orban-2026} and \citet{diouane-habiboullah-orban-2026}.
+We use R2N's update of the regularization parameter, its sufficient-decrease condition and its convergence analysis, with Adam's diagonal metric in place of the Euclidean norm.
 
-\tdo{Globalized adaptive methods: line search with SGD, AdaGrad and AMSGrad \citep{vaswani-etal-2019,vaswani-etal-2020}.}
+\citet{vaswani-etal-2019} set the step size of stochastic gradient descent by a stochastic Armijo line search, and prove that it attains the deterministic convergence rates for convex and strongly convex functions when the model interpolates the data.
+\citet{vaswani-etal-2020} equip AdaGrad and AMSGrad with stochastic line searches and Polyak step sizes, so that these methods retain their convergence guarantees without knowledge of problem-dependent constants.
+Learning-rate-free methods such as D-Adaptation \citep{defazio-mishchenko-2023}, DoG \citep{ivgi-hinder-carmon-2023} and Prodigy \citep{mishchenko-defazio-2024} instead estimate the distance from the initial point to a solution, which determines the optimal learning rate for convex Lipschitz problems, and evaluate no function values.
+By contrast, \rtwoadam{} evaluates \(f\) once per iteration, keeps Adam's direction, momentum included, and has a worst-case complexity bound for nonconvex problems in the deterministic setting; the stochastic setting is the subject of a companion paper \citep{rahbarnia-monnet-orban-sr2adam}.
 
-\tdo{Adam variants: AMSGrad, AdaBound, AdaBelief \citep{reddi-kale-kumar-2018,luo-xiong-liu-sun-2019,zhuang-etal-2020}; Tadam \citep{yang-cho-lee-2023} (read it before describing it).}
+\citet{reddi-kale-kumar-2018} restore convergence with AMSGrad, which keeps the largest second-moment estimate seen so far.
+AdaBound \citep{luo-xiong-liu-sun-2019} bounds the per-coordinate learning rates so that the method moves gradually from Adam to stochastic gradient descent; the Euclidean variant of \rtwoadam{} behaves in the same way as \(\sigma_k\) grows, but under the control of the ratio test rather than of a schedule.
+AdaBelief \citep{zhuang-etal-2020} scales the step by the deviation of the gradient from its moving average instead of by the gradient itself.
+These variants retain a learning rate set by the user.
 
-\tdo{Second-order methods in deep learning \citep{martens-2010,xu-roosta-mahoney-2020}, and PINN optimizers \citep{raissi-perdikaris-karniadakis-2019,krishnapriyan-etal-2021,muller-zeinhofer-2023,rathore-etal-2024}.}
+Adaptive methods have also been read as trust-region methods.
+Tadam \citep{yang-cho-lee-2023} approximates the loss to second order with an \(O(n)\) approximation of the Fisher information matrix, and adjusts a trust region according to how well the step decreases the loss; SOAA \citep{vo-2024} follows the same idea with a diagonal Fisher approximation.
+\citet{somefun-2026} interprets Adam's normalization as a trust region that bounds a moment of each update, with a radius fixed in advance by a schedule.
+We keep Adam's own metric and direction, accept or reject steps by a ratio test, and prove convergence and complexity bounds.
+\tdo{read the full text of \citet{yang-cho-lee-2023} (not accessible on December 9) and state whether it gives a convergence result.}
 
-\tdo{Software: NeuralPDE.jl \citep{zubov-etal-2021}, Lux.jl \citep{pal-lux-2023}, FluxNLPModels.jl \citep{rahbarnia-raynaud-2023}, JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}.}
+Hessian-free optimization \citep{martens-2010} adapts a Levenberg--Marquardt damping parameter by a reduction ratio, and \citet{xu-roosta-mahoney-2020} evaluate sub-sampled trust-region and cubic-regularization methods on nonconvex machine-learning problems.
+For PINNs, \citet{krishnapriyan-etal-2021} show that failures come from a loss landscape that is hard to optimize rather than from a lack of expressivity, and propose curriculum regularization.
+\citet{rathore-etal-2024} relate the ill-conditioning of the PINN loss to the differential operator, find that Adam followed by L-BFGS outperforms either method alone, and propose the second-order method NysNewton-CG.
+Energy natural gradient descent \citep{muller-zeinhofer-2023} corresponds to a Newton step in function space, and Kronecker-factored curvature approximations extend such methods to larger networks \citep{dangel-muller-zeinhofer-2024}.
+
+NeuralPDE.jl \citep{zubov-etal-2021} automates the construction of PINN losses in Julia, and Lux.jl \citep{pal-lux-2023} provides explicitly parameterized neural networks.
+FluxNLPModels.jl \citep{rahbarnia-raynaud-2023} connects Flux.jl models to the NLPModels.jl interface \citep{orban-siqueira-nlpmodels-2023}, and hence to the solvers of JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}.
+LuxNLPModels.jl does the same for Lux.jl models, and exposes PINN residuals and their Jacobian products as a nonlinear least-squares model, so that R2NLS applies.
 
 \subsection*{Organization of the Paper}
 \label{sec:organization}
 
-\tdo{one line per section.}
+\Cref{sec:background} reviews Adam and R2N.
+\Cref{sec:r2adam} shows that Adam's step minimizes a regularized model, \Cref{sec:r2adam-damping} states the step conditions and the exact damping, and \Cref{sec:r2adam-alg} states \rtwoadam.
+We establish convergence and complexity in \Cref{sec:r2adam-convergence} and analyze two variants in \Cref{sec:r2adam-variants}.
+\Cref{sec:pinns} casts PINN training as nonlinear least squares, and \Cref{sec:numerics} reports our experiments.
+\Cref{sec:deterministic} gives the trust-region counterpart of \rtwoadam.
 
 \subsection*{Notation}
 \label{sec:notation}
 
-\tdo{\(\|\cdot\|\), \(\|s\|_{D}\), \(\|g\|_{D^{-1}}\), \(\odot\), \(\diag\), \(\eqdef\).}
+We use uppercase and lowercase Latin letters for matrices and vectors, respectively, and lowercase Greek letters for scalars.
+The Euclidean norm of vector \(x\) is denoted \(\|x\|\), and the spectral norm of matrix \(A\) is \(\|A\|\).
+If \(A\) is symmetric, \(A \succ 0\) and \(A \succeq 0\) mean that it is positive definite and positive semi-definite, respectively.
+For \(D \succ 0\), \(\|s\|_D \eqdef (s^TDs)^{1/2}\), so that \(\|g\|_{D^{-1}} = (g^TD^{-1}g)^{1/2}\).
+For a vector \(v\), \(\diag(v)\) is the diagonal matrix with diagonal \(v\); square roots, squares and quotients of vectors are taken elementwise.
+We write \(g_k \eqdef \nabla f(x_k)\).
+Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their cardinality by \(|\calS|\).
 
 % =====================================================================
 \section{Background}

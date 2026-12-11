@@ -1,3 +1,23 @@
+% stochastic-smooth.bib
+%
+% Merged from: stochastic-smooth.bib (original), aaai2027.bib (TRAdam drafts), r2n-smooth.bib.
+% Keys follow the group convention author-author-year (first author + "etal" beyond four authors).
+% Journal macros (siopt, mp, juq, jcp, ...) come from abbrv.bib in latex-styles/share.
+%
+% Removed duplicates of aaai2027.bib:
+%   reddi2019convergence      = reddi2018convergence      -> reddi-kale-kumar-2018
+%   curtis2019stochastic      = CurtisScheinbergShi2019   -> curtis-scheinberg-shi-2019
+%   conn2000trust             = conn-gould-toint-2000 (r2n-smooth.bib)
+%   cartis2015worst           = cartis-sampaio-toint-2015 (r2n-smooth.bib)
+%   bergou2022stochastic      = bergou-diouane-kungurtsev-royer-2022 (r2n-smooth.bib)
+% Corrected: you2020large listed 4 of the 10 authors of the LAMB paper.
+% Entries marked "verify" have a field that could not be confirmed against the publisher.
+% Dec 5, 2026: jin-scheinberg-xie-2024 volume/pages confirmed; jin-scheinberg-xie-2025 and Paper 2 added.
+
+% ---------------------------------------------------------------------------
+% Original entry of stochastic-smooth.bib
+% ---------------------------------------------------------------------------
+
 @Article{         dahito-orban-2019,
   Author        = {Dahito, Marie-Ange and Orban, Dominique},
   Title         = {The Conjugate Residual Method in Linesearch and Trust-Region Methods},
@@ -204,7 +224,7 @@
 @Unpublished{     rahbarnia-monnet-orban-sr2adam,
   Author        = {F. Rahbarnia and D. Monnet and D. Orban},
   Title         = {Stochastic {R2N} and {R2Adam}: High-Probability Complexity of Regularized Quasi-{N}ewton and {A}dam Steps with Noisy Oracles},
-  Note          = {In preparation (Paper 2)},
+  Note          = {In preparation},
   Year          = 2026,
 }
 
@@ -443,4 +463,63 @@
   Address       = gerad-address,
   Month         = jul,
   preprint      = {https://www.gerad.ca/en/papers/G-2023-25},
+}
+
+@InProceedings{   defazio-mishchenko-2023,
+  Author        = {Defazio, Aaron and Mishchenko, Konstantin},
+  Title         = {Learning-Rate-Free Learning by {D}-Adaptation},
+  Booktitle     = {Proceedings of the 40th International Conference on Machine Learning},
+  Series        = {Proceedings of Machine Learning Research},
+  Volume        = 202,
+  Pages         = {7449--7479},
+  Year          = 2023,
+}
+
+@InProceedings{   ivgi-hinder-carmon-2023,
+  Author        = {Ivgi, Maor and Hinder, Oliver and Carmon, Yair},
+  Title         = {{DoG} is {SGD}'s Best Friend: A Parameter-Free Dynamic Step Size Schedule},
+  Booktitle     = {Proceedings of the 40th International Conference on Machine Learning},
+  Series        = {Proceedings of Machine Learning Research},
+  Volume        = 202,
+  Pages         = {14465--14499},
+  Year          = 2023,
+}
+
+@InProceedings{   mishchenko-defazio-2024,
+  Author        = {Mishchenko, Konstantin and Defazio, Aaron},
+  Title         = {Prodigy: An Expeditiously Adaptive Parameter-Free Learner},
+  Booktitle     = {Proceedings of the 41st International Conference on Machine Learning},
+  Series        = {Proceedings of Machine Learning Research},
+  Volume        = 235,
+  Pages         = {35779--35804},
+  Year          = 2024,
+}
+
+@InProceedings{   dangel-muller-zeinhofer-2024,
+  Author        = {Dangel, Felix and M\"{u}ller, Johannes and Zeinhofer, Marius},
+  Title         = {Kronecker-Factored Approximate Curvature for Physics-Informed Neural Networks},
+  Booktitle     = {Advances in Neural Information Processing Systems},
+  Volume        = 37,
+  Year          = 2024,
+  doi           = {10.52202/079017-1091},
+}
+
+@TechReport{      somefun-2026,
+  Author        = {Somefun, Oluwasegun},
+  Title         = {A Trust-region Framework for Moment Estimation},
+  Year          = 2026,
+  Institution   = {arXiv},
+  Type          = {arXiv preprint},
+  Number        = {2608.04026},
+  doi           = {10.48550/arXiv.2608.04026},
+}
+
+@TechReport{      vo-2024,
+  Author        = {Vo, James},
+  Title         = {Efficient Second-Order Neural Network Optimization via Adaptive Trust Region Methods},
+  Year          = 2024,
+  Institution   = {arXiv},
+  Type          = {arXiv preprint},
+  Number        = {2410.02293},
+  doi           = {10.48550/arXiv.2410.02293},
 }
