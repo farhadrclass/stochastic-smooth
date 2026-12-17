@@ -215,98 +215,106 @@ No citations.%
 \section{Introduction}
 \label{sec:intro}
 
+ 
+
 We consider the problem
 \begin{equation}
   \label{eq:nlp}
   \min_{x \in \R^n} \ f(x),
 \end{equation}
-where \(f : \R^n \to \R\) is continuously differentiable, and we solve it with a variant of Adam whose learning rate is set by the regularization mechanism of quasi-Newton methods.
-The Adam algorithm~\citep{kingma-ba-2015}, given by~\Cref{alg:Adam}, has established itself as one of the most widely used algorithms in machine learning.
+where \(f : \R^n \to \R\) is continuously differentiable.
+We propose a variant of Adam whose learning rate is set by the regularization mechanism of quasi-Newton methods.
+We assume that \(f\) and \(\nabla f\) can be evaluated exactly, as in full-batch training; the stochastic setting is treated in a companion paper \citep{rahbarnia-monnet-orban-sr2adam}.
+The Adam algorithm~\citep{kingma-ba-2015}, reviewed in \Cref{sec:background}, has established itself as one of the most widely used algorithms in machine learning.
 It scales the gradient coordinatewise by moving averages of past gradients and of their squares.
 Although Adam is efficient in practice, it suffers from two drawbacks:
 \begin{enumerate}
-  \item it is not guaranteed to converge, even for convex objectives: \citet{reddi-kale-kumar-2018} exhibit a simple convex problem on which it does not converge to the solution, and trace the failure to the exponential moving average of squared gradients;
-  \item its learning rate must be tuned, and is usually decreased by a hand-designed schedule.
+  \item it is not guaranteed to converge: \citet{reddi-kale-kumar-2018} exhibit a simple online convex problem on which it does not converge to the solution and trace the failure to the exponential moving average of squared gradients; for every constant learning rate and every choice of the other parameters of Adam, \citet{toint-2023} constructs a one-dimensional function, bounded below and with Lipschitz continuous gradient, on which Adam with exact gradients diverges;
+  \item its learning rate must be tuned and is usually decreased by a hand-designed schedule.
 \end{enumerate}
 
-Adam's step is a multiple, the learning rate, of the minimizer of a quadratic model whose linear term is the bias-corrected momentum and whose Hessian is the diagonal matrix \(D_k = \diag(\sqrt{\widehat v_k}+\epsAdam)\) built from the second-moment estimate.
+Up to the learning rate, the Adam step minimizes a quadratic model whose linear term is the bias-corrected momentum \(\widehat\mom_k\) and whose Hessian is the diagonal matrix \(D_k \eqdef \diag(\sqrt{\widehat v_k}+\epsAdam)\), built from the bias-corrected second-moment estimate \(\widehat v_k\) and a safeguard \(\epsAdam > 0\).
 We use \(D_k\) as a metric, not as curvature information.
-Adding the regularization \(\tfrac12\sigma_k\|s\|_{D_k}^2\) to that model leaves Adam's direction unchanged and turns the learning rate into \(1/(1+\sigma_k)\) (\Cref{lem:r2adam-step}).
+Adding the regularization \(\tfrac12\sigma_k\|s\|_{D_k}^2\) to that model leaves the Adam direction unchanged and turns the learning rate into \(1/(1+\sigma_k)\) (\Cref{lem:r2adam-step}).
 The learning rate can therefore be adapted by the update of \(\sigma_k\) of the regularized quasi-Newton method R2N \citep{rahbarnia-monnet-orban-2026}, which compares the decrease in \(f\) with the decrease predicted by a model and needs no schedule.
 
-Because the momentum need not be a descent direction, no value of \(\sigma_k\) may yield a positive predicted decrease.
-We therefore damp the momentum by the largest coefficient for which the step satisfies R2N's sufficient-decrease and step-length conditions.
-That coefficient has a closed form, costs three inner products and no evaluation of \(f\) or its gradient, and equals Adam's own coefficient whenever Adam's step satisfies these conditions (\Cref{lem:exact-damping}).
+Because the Adam direction \(-D_k^{-1}\widehat\mom_k\) need not be a descent direction, the predicted decrease can be nonpositive for every \(\sigma_k \ge 0\).
+We therefore damp the momentum by the largest coefficient for which the step satisfies the sufficient-decrease and step-length conditions of R2N.
+This coefficient has a closed form, costs three inner products and no evaluation of \(f\) or its gradient, and equals the coefficient of Adam whenever the Adam step satisfies these conditions (\Cref{lem:exact-damping}).
 
 Regularization and trust regions are the two classical ways to globalize a model-based method \citep{conn-gould-toint-2000}.
-In Adam's metric, the regularized step and the trust-region step are both multiples of Adam's direction, and the two methods differ only in which quantity the ratio test adapts: the regularization parameter or the radius (\Cref{rem:tr-vs-reg}).
-We develop the regularized method, \rtwoadam, because it changes Adam's learning rate and nothing else.
+In the Adam metric, the regularized step and the trust-region step are both multiples of the Adam direction, and the two methods differ only in whether the ratio test adapts the regularization parameter or the trust-region radius (\Cref{rem:tr-vs-reg}).
+We develop the regularized method, \rtwoadam, because its parameter \(\sigma_k\) determines the learning rate of Adam directly.
 Its trust-region counterpart is given in \Cref{sec:deterministic}, where we also observe that an \(\infty\)-norm trust region can turn Adam into a sign method in the sense of \citet{bernstein-wang-azizzadenesheli-anandkumar-2018}.
 
-Our motivating application is the training of physics-informed neural networks (PINNs) \citep{raissi-perdikaris-karniadakis-2019}, in which a network is fitted to the residuals of a partial differential equation at a fixed set of collocation points, so that the loss is a deterministic nonlinear least-squares function.
-That loss is hard to minimize: the differential operator makes it ill-conditioned \citep{krishnapriyan-etal-2021,rathore-etal-2024}, and Adam followed by L-BFGS outperforms either method alone \citep{rathore-etal-2024}.
+Our motivating application is the training of physics-informed neural networks (PINNs) \citep{raissi-perdikaris-karniadakis-2019}, in which a network is fitted to the residuals of a partial differential equation at a fixed set of collocation points, so that the loss is a deterministic nonlinear least-squares function.\todo{I put this here for now, we can change of course}
+The PINN loss is hard to minimize: the differential operator makes it ill-conditioned \citep{krishnapriyan-etal-2021,rathore-etal-2024}, and Adam followed by L-BFGS outperforms either method alone \citep{rathore-etal-2024}.
 Second-order methods reach errors several orders of magnitude below those of Adam \citep{muller-zeinhofer-2023}, but until recently scaled only to networks with a few thousand parameters \citep{dangel-muller-zeinhofer-2024}.
 \rtwoadam{} and R2NLS, the Levenberg--Marquardt variant of R2N, share the ratio test and the update of the regularization parameter, so that a first-order phase and a Gauss--Newton phase run within one algorithmic framework.
 
 \subsection*{Contributions}
-\label{sec:contributions}
 
+We propose \rtwoadam, whose salient features are
 \tdo{TODO.}
-\begin{enumerate}
-  \item \rtwoadam{} (\Cref{alg:r2adam}): Adam's direction with learning rate \(1/(1+\sigma_k)\), where \(\sigma_k\) is updated as in R2N; Adam's moments are updated only on accepted steps, and each iteration costs one evaluation of \(f\) in addition to Adam's gradient.
-  \item The exact damping of \Cref{lem:exact-damping}: the largest momentum coefficient for which the step satisfies R2N's sufficient-decrease and step-length conditions, in closed form.
-  \item Either \rtwoadam{} stops at a stationary point or \(\|\nabla f(x_k)\| \to 0\), and at most \(O(\epsilon^{-2})\) iterations are needed to bring \(\|\nabla f(x_k)\|\) below \(\epsilon\) (\Cref{th:r2adam-det}), when \(\nabla f\) is Lipschitz continuous or the initial sublevel set is bounded (\Cref{cor:r2adam-sublevel}); the latter covers PINNs trained with weight decay.
-  \item Two variants: with Euclidean regularization, \rtwoadam{} is an instance of R2N (\Cref{prop:r2adam-e}), and a direct analysis gives a complexity bound that does not depend on \(1/\epsAdam\) (\Cref{prop:r2adam-e-direct}); the trust-region counterpart is analyzed in \Cref{sec:deterministic}.
-  \item An implementation of \rtwoadam{} in JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}, the package LuxNLPModels.jl, which exposes Lux.jl models and PINN residuals as optimization models, and a computational study on CUTEst problems and PINNs.
+\begin{itemize}
+  \item a learning rate \(1/(1+\sigma_k)\) updated by the ratio test of R2N (\Cref{lem:r2adam-step} and \Cref{alg:r2adam}), at the cost of one evaluation of \(f\) per iteration in addition to the gradient, with the moments of Adam updated only on accepted steps;
+  \item an exact damping of the momentum: the largest coefficient, in closed form, for which the step satisfies the conditions of R2N on sufficient decrease and step length (\Cref{lem:exact-damping});
+  \item a convergence analysis: either \rtwoadam{} stops at a stationary point or \(\|\nabla f(x_k)\| \to 0\), and at most \(O(\epsilon^{-2})\) iterations bring \(\|\nabla f(x_k)\|\) below \(\epsilon\), when \(\nabla f\) is Lipschitz continuous (\Cref{th:r2adam-det}) or when \(f\) is twice continuously differentiable and the initial sublevel set is bounded (\Cref{cor:r2adam-sublevel}), which covers PINNs with smooth activations trained with weight decay;
+  \item two variants: Euclidean regularization, which makes \rtwoadam{} an instance of R2N (\Cref{prop:r2adam-e}) and admits a complexity bound that does not depend on \(1/\epsAdam\) (\Cref{prop:r2adam-e-direct}), and a model without quadratic term, in which the learning rate \(1/\sigma_k\) is no longer capped at~1 (\Cref{rem:r2-metric}), together with a trust-region counterpart (\Cref{sec:deterministic});\todo{I think we may have to choose one but for now I go with both }
+  \item an implementation in JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}, the package LuxNLPModels.jl, which exposes Lux.jl models and PINN residuals as optimization models, and a computational study on CUTEst problems \citep{gould-orban-toint-2015} and PINNs.
   \tdo{one sentence of results, with numbers; confirm the package name and repository of LuxNLPModels.jl.}
-\end{enumerate}
+\end{itemize}
 
 \subsection*{Related Research}
-\label{sec:related}
-
-Quadratic regularization is a well-known alternative to trust-region methods \citep{conn-gould-toint-2000}, and goes back to the method of \citet{levenberg-1944} and \citet{marquardt-1963} for nonlinear least squares.
+\todo{first writen as bullet point to paper and abstacts by Farhad then AI made them sentense, edited by Farhad.}
+Quadratic regularization is a well-known alternative to trust-region methods \citep{conn-gould-toint-2000} and goes back to the method of \citet{levenberg-1944} and \citet{marquardt-1963} for nonlinear least squares.
 R2N \citep{rahbarnia-monnet-orban-2026} is a regularized quasi-Newton method whose global convergence analysis builds on that of \citet{diouane-habiboullah-orban-2024b} and allows model Hessians to grow unbounded at a controlled rate; R2NLS is its Levenberg--Marquardt variant.
 The complexity of trust-region methods with unbounded Hessian approximations is studied by \citet{leconte-orban-2026} and \citet{diouane-habiboullah-orban-2026}.
-We use R2N's update of the regularization parameter, its sufficient-decrease condition and its convergence analysis, with Adam's diagonal metric in place of the Euclidean norm.
+From R2N, we take the update of the regularization parameter, the sufficient-decrease condition and the convergence analysis, with the diagonal metric of Adam in place of the Euclidean norm.
 
-\citet{vaswani-etal-2019} set the step size of stochastic gradient descent by a stochastic Armijo line search, and prove that it attains the deterministic convergence rates for convex and strongly convex functions when the model interpolates the data.
+\citet{vaswani-etal-2019} set the step size of stochastic gradient descent by a stochastic Armijo line search and prove that it attains the deterministic convergence rates for convex and strongly convex functions when the model interpolates the data.
 \citet{vaswani-etal-2020} equip AdaGrad and AMSGrad with stochastic line searches and Polyak step sizes, so that these methods retain their convergence guarantees without knowledge of problem-dependent constants.
 Learning-rate-free methods such as D-Adaptation \citep{defazio-mishchenko-2023}, DoG \citep{ivgi-hinder-carmon-2023} and Prodigy \citep{mishchenko-defazio-2024} instead estimate the distance from the initial point to a solution, which determines the optimal learning rate for convex Lipschitz problems, and evaluate no function values.
-By contrast, \rtwoadam{} evaluates \(f\) once per iteration, keeps Adam's direction, momentum included, and has a worst-case complexity bound for nonconvex problems in the deterministic setting; the stochastic setting is the subject of a companion paper \citep{rahbarnia-monnet-orban-sr2adam}.
+In objective-function-free optimization, \citet{gratton-jerad-toint-2026} analyze ASTR1, a class of trust-region methods that never evaluate \(f\) and include a deterministic AdaGrad.
+The componentwise radii of these methods are set from accumulated squared gradients rather than by a ratio test, and the authors' bound on the squared gradient norms does not tend to zero when the accumulation is replaced by the exponential moving average of Adam.
+\citet{gratton-jerad-toint-2023} show that an adaptive regularization method that uses derivatives of order one to \(p\) and never evaluates \(f\) finds an \(\epsilon\)-approximate first-order critical point in \(O(\epsilon^{-(p+1)/p})\) iterations, as regularization methods that evaluate \(f\) do.
+\citet{gratton-toint-2026} give a unified stochastic analysis of adaptively preconditioned methods, including AdaGrad, AdaNorm and an adaptive variant of Muon, with and without momentum, that assumes neither bounded gradients nor a small step size.
+By contrast, \rtwoadam{} evaluates \(f\) once per iteration in its ratio test.
+It keeps both exponential moving averages of Adam, damps the momentum only when the Adam step violates the step conditions, and has an \(O(\epsilon^{-2})\) worst-case complexity bound for nonconvex problems.
 
 \citet{reddi-kale-kumar-2018} restore convergence with AMSGrad, which keeps the largest second-moment estimate seen so far.
 AdaBound \citep{luo-xiong-liu-sun-2019} bounds the per-coordinate learning rates so that the method moves gradually from Adam to stochastic gradient descent; the Euclidean variant of \rtwoadam{} behaves in the same way as \(\sigma_k\) grows, but under the control of the ratio test rather than of a schedule.
 AdaBelief \citep{zhuang-etal-2020} scales the step by the deviation of the gradient from its moving average instead of by the gradient itself.
 These variants retain a learning rate set by the user.
 
-Adaptive methods have also been read as trust-region methods.
-Tadam \citep{yang-cho-lee-2023} approximates the loss to second order with an \(O(n)\) approximation of the Fisher information matrix, and adjusts a trust region according to how well the step decreases the loss; SOAA \citep{vo-2024} follows the same idea with a diagonal Fisher approximation.
-\citet{somefun-2026} interprets Adam's normalization as a trust region that bounds a moment of each update, with a radius fixed in advance by a schedule.
-We keep Adam's own metric and direction, accept or reject steps by a ratio test, and prove convergence and complexity bounds.
-\tdo{read the full text of \citet{yang-cho-lee-2023} (not accessible on December 9) and state whether it gives a convergence result.}
+Adaptive methods have also been interpreted as trust-region methods.
+Tadam \citep{yang-cho-lee-2023} approximates the loss to second order with an \(O(n)\) approximation of the Fisher information matrix and adjusts a trust region according to how well the step decreases the loss; SOAA \citep{vo-2024} follows the same idea with a diagonal Fisher approximation.
+\citet{somefun-2026} interprets the normalization in Adam as a trust region that bounds a moment of each update, with a radius fixed in advance by a schedule.
+We keep the metric and direction of Adam, accept or reject steps by a ratio test, and prove convergence and complexity bounds.
+\tdo{read \citet{yang-cho-lee-2023} again.}
 
 Hessian-free optimization \citep{martens-2010} adapts a Levenberg--Marquardt damping parameter by a reduction ratio, and \citet{xu-roosta-mahoney-2020} evaluate sub-sampled trust-region and cubic-regularization methods on nonconvex machine-learning problems.
 For PINNs, \citet{krishnapriyan-etal-2021} show that failures come from a loss landscape that is hard to optimize rather than from a lack of expressivity, and propose curriculum regularization.
 \citet{rathore-etal-2024} relate the ill-conditioning of the PINN loss to the differential operator, find that Adam followed by L-BFGS outperforms either method alone, and propose the second-order method NysNewton-CG.
+\citet{gratton-mercier-riccietti-toint-2024} interpret multilevel optimization methods as block-coordinate descent, analyze their evaluation complexity, and apply them to PINNs.
 Energy natural gradient descent \citep{muller-zeinhofer-2023} corresponds to a Newton step in function space, and Kronecker-factored curvature approximations extend such methods to larger networks \citep{dangel-muller-zeinhofer-2024}.
 
-NeuralPDE.jl \citep{zubov-etal-2021} automates the construction of PINN losses in Julia, and Lux.jl \citep{pal-lux-2023} provides explicitly parameterized neural networks.
+NeuralPDE.jl \citep{zubov-etal-2021} automates the construction of PINN losses in Julia, and Lux.jl \citep{pal-lux-2023} provides explicitly parameterized neural networks.\todo{do I need this?}
 FluxNLPModels.jl \citep{rahbarnia-raynaud-2023} connects Flux.jl models to the NLPModels.jl interface \citep{orban-siqueira-nlpmodels-2023}, and hence to the solvers of JSOSolvers.jl \citep{migot-monnet-orban-siqueira-2026}.
-LuxNLPModels.jl does the same for Lux.jl models, and exposes PINN residuals and their Jacobian products as a nonlinear least-squares model, so that R2NLS applies.
+LuxNLPModels.jl does the same for Lux.jl models and exposes PINN residuals and their Jacobian products as a nonlinear least-squares model, so that R2NLS applies.
 
 \subsection*{Organization of the Paper}
-\label{sec:organization}
 
 \Cref{sec:background} reviews Adam and R2N.
-\Cref{sec:r2adam} shows that Adam's step minimizes a regularized model, \Cref{sec:r2adam-damping} states the step conditions and the exact damping, and \Cref{sec:r2adam-alg} states \rtwoadam.
-We establish convergence and complexity in \Cref{sec:r2adam-convergence} and analyze two variants in \Cref{sec:r2adam-variants}.
+\Cref{sec:r2adam} shows that the Adam step minimizes a regularized model, \Cref{sec:r2adam-damping} states the step conditions and the exact damping, and \Cref{sec:r2adam-alg} states \rtwoadam.
+We establish convergence and complexity in \Cref{sec:r2adam-convergence} and analyze the Euclidean variant and the variant without quadratic term in \Cref{sec:r2adam-variants}.
 \Cref{sec:pinns} casts PINN training as nonlinear least squares, and \Cref{sec:numerics} reports our experiments.
+We discuss limitations and extensions in \Cref{sec:discussion}.
 \Cref{sec:deterministic} gives the trust-region counterpart of \rtwoadam.
 
 \subsection*{Notation}
-\label{sec:notation}
-
-We use uppercase and lowercase Latin letters for matrices and vectors, respectively, and lowercase Greek letters for scalars.
+\todo{written by AI, open to suggestions}
+Unless stated otherwise, uppercase and lowercase Latin letters denote matrices and vectors, respectively, and lowercase Greek letters denote scalars.
 The Euclidean norm of vector \(x\) is denoted \(\|x\|\), and the spectral norm of matrix \(A\) is \(\|A\|\).
 If \(A\) is symmetric, \(A \succ 0\) and \(A \succeq 0\) mean that it is positive definite and positive semi-definite, respectively.
 For \(D \succ 0\), \(\|s\|_D \eqdef (s^TDs)^{1/2}\), so that \(\|g\|_{D^{-1}} = (g^TD^{-1}g)^{1/2}\).
@@ -318,10 +326,13 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
 \section{Background}
 \label{sec:background}
 
-\tdo{the problem \(\min f(x)\), \(f\) continuously differentiable and bounded below.}
+This section recalls Adam and R2N, and writes the momentum update of Adam in the form that \rtwoadam{} damps.
 
 \subsection{Adam}
 \label{sec:adam}
+
+\Cref{alg:Adam} states Adam \citep{kingma-ba-2015} with exact gradients.
+In \Cref{alg:Adam} and in all algorithms of this paper, square roots, squares and quotients of vectors are taken elementwise.
 
 \begin{algorithm}[ht]
   \caption[Adam]{%
@@ -329,34 +340,114 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
     Adam.
   }
   \begin{algorithmic}[1]
-    \State \tdo{Adam with bias correction: \(\beta_1\), \(\beta_2\), \(\epsAdam\), \(\widehat\mom_k\), \(\widehat v_k\).}
+    \State Choose \(x_0 \in \R^n\), a learning rate \(\alpha > 0\), \(\beta_1, \beta_2 \in [0,1)\) and \(\epsAdam > 0\).
+    \State Set \(\mom_0 \eqdef 0\) and \(v_0 \eqdef 0\).
+    \For{\(k = 1, 2, \dots\)}
+    \State \(\mom_k \eqdef \beta_1\mom_{k-1} + (1-\beta_1)\nabla f(x_{k-1})\)
+    \State \(v_k \eqdef \beta_2v_{k-1} + (1-\beta_2)\nabla f(x_{k-1})^2\)
+    \State \(\widehat\mom_k \eqdef \mom_k/(1-\beta_1^k)\) and \(\widehat v_k \eqdef v_k/(1-\beta_2^k)\)
+    \State \(x_k \eqdef x_{k-1} - \alpha\,\widehat\mom_k/(\sqrt{\widehat v_k}+\epsAdam)\)
+    \EndFor
   \end{algorithmic}
 \end{algorithm}
 
-\tdo{the two drawbacks, with references.}
+Adam maintains \(\mom_k\), a moving average of the gradient, and \(v_k\), a moving average of its elementwise square.
+Because \(\mom_0 = 0\) and \(v_0 = 0\), both averages are biased toward zero in early iterations, and \(\widehat\mom_k\) and \(\widehat v_k\) correct that bias.
+The step is \(-\alpha\) times the bias-corrected momentum scaled by \(1/(\sqrt{\widehat v_k}+\epsAdam)\), where the safeguard \(\epsAdam\) prevents division by zero.
 
-\subsection{Adam's Moments and Metric}
+\subsection{The Moments and Metric of Adam}
 \label{sec:prelim}
 
-\tdo{\(j\) counts the accepted moment updates; Adam's metric \(\hessa_k\).}
-
+\rtwoadam{} keeps the moments of Adam but updates them only on accepted iterations.\todo{This is important that we only update on succ. }
+We let \(j\) be the number of accepted iterations plus one, so that \(\widehat\mom_{j-1}\) is the bias-corrected momentum after \(j-1\) updates, with \(\widehat\mom_0 \eqdef 0\).
+Dividing the update of \(\mom\) in \Cref{alg:Adam} by \(1-\beta_1^j\), and using \(\mom_{j-1} = (1-\beta_1^{j-1})\,\widehat\mom_{j-1}\), shows that the next bias-corrected momentum of Adam is
 \begin{equation}
   \label{eq:beff}
-  \text{\tdo{Adam's recursion for the bias-corrected momentum, with coefficient \(\beff{j}\); \(\beff{1} = 0\)}}
+  \begin{aligned}
+    \widehat\mom_j & = (1-\beff{j})\,g_k + \beff{j}\,\widehat\mom_{j-1}, \\
+    \beff{j} & \eqdef \frac{\beta_1(1-\beta_1^{j-1})}{1-\beta_1^{j}} \in [0,\beta_1] \quad (j \ge 2),
+    \qquad
+    \beff{1} \eqdef 0,
+  \end{aligned}
 \end{equation}
+because \(1-\beff{j} = (1-\beta_1)/(1-\beta_1^j)\).
+Thus Adam already takes a convex combination of the current gradient and the previous bias-corrected momentum.
+\todo{DO I need to show I got \(\beff{j}\)? I added in the green box for now}
+\begin{notebox}{Derivation of~\eqref{eq:beff}, and why \(\beff{j}\) is not \(\beta_1/(1-\beta_1^j)\)}
+  \what Let \(\bar g_j\) be the gradient that enters the \(j\)-th update of the moments: \(\nabla f(x_{j-1})\) in \Cref{alg:Adam}, and \(g_k\) in \rtwoadam, where \(j\) counts accepted iterations.
+  The momentum update is \(\mom_j = \beta_1\mom_{j-1} + (1-\beta_1)\bar g_j\) with \(\mom_0 = 0\), and \(\widehat\mom_j = \mom_j/(1-\beta_1^j)\).
 
+  \how \emph{Step~1: the raw average is biased.}
+  Unrolling the update gives
+  \[
+    \mom_j = \sum_{i=1}^{j}(1-\beta_1)\beta_1^{j-i}\bar g_i,
+    \qquad
+    \sum_{i=1}^{j}(1-\beta_1)\beta_1^{j-i} = 1-\beta_1^j.
+  \]
+  The weights sum to \(1-\beta_1^j < 1\), so \(\mom_j\) is biased toward zero: if \(\bar g_i = \bar g\) for all \(i\), then \(\mom_j = (1-\beta_1^j)\bar g\), for instance \(\mom_1 = 0.1\bar g\) with \(\beta_1 = 0.9\).
+  The weights of \(\widehat\mom_j\), \(w_i^{(j)} \eqdef (1-\beta_1)\beta_1^{j-i}/(1-\beta_1^j)\), sum to one.
+
+  \emph{Step~2: divide the update by \(1-\beta_1^j\).}
+  \[
+    \widehat\mom_j = \frac{1-\beta_1}{1-\beta_1^j}\,\bar g_j + \frac{\beta_1}{1-\beta_1^j}\,\mom_{j-1}.
+  \]
+  The coefficient \(\beta_1/(1-\beta_1^j)\) multiplies the raw \(\mom_{j-1}\), not \(\widehat\mom_{j-1}\).
+
+  \emph{Step~3: write \(\mom_{j-1}\) in terms of \(\widehat\mom_{j-1}\).}
+  By definition, \(\mom_{j-1} = (1-\beta_1^{j-1})\,\widehat\mom_{j-1}\).
+  For \(j = 1\), both sides vanish whatever \(\widehat\mom_0\) is, and we set \(\widehat\mom_0 \eqdef 0\).
+  Substituting into Step~2,
+  \[
+    \widehat\mom_j = \frac{1-\beta_1}{1-\beta_1^j}\,\bar g_j + \frac{\beta_1(1-\beta_1^{j-1})}{1-\beta_1^j}\,\widehat\mom_{j-1},
+  \]
+  and the second coefficient is \(\beff{j}\).
+
+  \emph{Step~4: the coefficients sum to one.}
+  Because \((1-\beta_1) + \beta_1(1-\beta_1^{j-1}) = 1-\beta_1^j\), the first coefficient is \(1-\beff{j}\), which gives~\eqref{eq:beff}.
+
+  \emph{Same result from the weights.}
+  The newest gradient has weight \(w_j^{(j)} = 1-\beff{j}\), and \(w_i^{(j)} = \beff{j}\,w_i^{(j-1)}\) for \(i < j\).
+  Adding a gradient therefore scales every older weight by \(\beff{j}\), which is~\eqref{eq:beff}.
+
+  \textbf{Consequences.}
+  (i) \(\beff{j} = \beta_1(1+\beta_1+\dots+\beta_1^{j-2})/(1+\beta_1+\dots+\beta_1^{j-1})\).
+  Hence \(\beff{1} = 0\), which the formula gives directly, \(\beff{j}\) is nondecreasing in \(j\), \(\beff{j} \le \beta_1\), and \(\beff{j} \to \beta_1\) as \(j \to \infty\).
+  (ii) As \(\beta_1 \to 1\), \(\beff{j} \to (j-1)/j\): in early iterations, \(\widehat\mom_j\) behaves like an arithmetic running mean.
+  (iii) With \(\beta_1 = 0.9\), \(\beff{j} \approx 0\), \(0.474\), \(0.631\), \(0.756\), \(0.846\) and \(0.899\) for \(j = 1\), \(2\), \(3\), \(5\), \(10\) and \(50\).
+  (iv) Using \(\beta_1/(1-\beta_1^j)\) as the weight of \(\widehat\mom_{j-1}\) mixes the two scales.
+  For \(j = 2\) and \(\beta_1 = 0.9\), it equals \(4.74\), the two coefficients sum to \(5.26\), and a constant gradient \(\bar g\) would give \(\widehat\mom_2 = 5.26\bar g\) instead of \(\bar g\).
+  (v) Because \(\bar g_j\) and \(\widehat\mom_{j-1}\) are on the same scale, the damped momentum~\eqref{eq:gr_Adam} lies on the segment between them, and Adam's momentum is the point \(\beta = \beff{j}\) of that segment.
+  This is why \rtwoadam{} stores \(\widehat\mom\), not \(\mom\).
+\end{notebox}
+ 
+
+For \(\beta \in [0,\beff{j}]\), we define the damped momentum \todo{This is important because it interpolates between the raw gradient and the corrected momentum. we will use this later, to follow what Monnet suggested for TRADAM, ensuring the gradient related.}
 \begin{equation}
   \label{eq:gr_Adam}
-  \text{\tdo{damped momentum with coefficient \(\betasatk{k} \in [0,\beff{j}]\)}}
+  u_k(\beta) \eqdef (1-\beta)\,g_k + \beta\,\widehat\mom_{j-1}.
 \end{equation}
+With \(\beta = \beff{j}\), \(u_k(\beta)\) is the Adam momentum~\eqref{eq:beff}, and with \(\beta = 0\) it is the gradient \(g_k\).
+\Cref{sec:r2adam-damping} chooses \(\beta = \betasatk{k}\), and we write \(u_k \eqdef u_k(\betasatk{k})\).
+
+Let \(v\) be the second moment after \(j-1\) updates, with \(v \eqdef 0\) initially, and let \(v^+ \eqdef \beta_2v + (1-\beta_2)\,g_k^2\) be its tentative update.
+The Adam metric at iteration \(k\) is
+\begin{equation*}
+  D_k \eqdef \diag\bigl(\sqrt{\widehat v_k}+\epsAdam\bigr),
+  \qquad
+  \widehat v_k \eqdef v^+/(1-\beta_2^j).
+\end{equation*}
+In \Cref{sec:deterministic}, \(D_k\) is denoted \(\hessa_k\).\todo{I put the TRADAM in the appendix}
 
 \begin{lemma}[Bounded metric]
   \label{lem:H_bounded}
-  \tdo{statement.}
+  Let \(k \ge 0\), and assume that \(\|g_i\|_\infty \le \Gbar\) for \(i = 0, \dots, k\).
+  Then \(\epsAdam I \preceq D_k \preceq (\Gbar+\epsAdam)I\).
 \end{lemma}
 
 \begin{proof}
-  \tdo{proof.}
+  Unrolling the recursion of the second moment gives \(\widehat v_k = \sum_{i=1}^{j} w_i\,\bar g_i^2\), where \(\bar g_i \in \{g_0, \dots, g_k\}\) is the gradient that entered the \(i\)-th update, with \(\bar g_j = g_k\), and \(w_i \eqdef (1-\beta_2)\beta_2^{j-i}/(1-\beta_2^j)\).
+  The weights are nonnegative and sum to one, so each entry of \(\widehat v_k\) is a convex combination of squares of numbers bounded by \(\Gbar\) in absolute value.
+  Hence \(0 \le \sqrt{\widehat v_k} \le \Gbar\) entrywise, and adding \(\epsAdam\) gives the claim.
 \end{proof}
 
 \begin{lemma}[Bounded gradients without a level-set assumption]
@@ -394,103 +485,286 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
 \tdo{update of \(\sigma_k\); cite the equation and algorithm numbers of \citet{rahbarnia-monnet-orban-2026} exactly.}
 
 % =====================================================================
-\section{Adam's Step as a Regularized Model Minimizer}
+\section{The Adam Step as a Regularized Model Minimizer}
 \label{sec:r2adam}
 
+At iteration \(k\), let \(D_k\) be the Adam metric and \(u_k\) the damped momentum of \Cref{sec:prelim}.
+We define
 \begin{equation}
   \label{eq:r2adam-ak}
-  \text{\tdo{\(D_k\), \(a_k\), \(c_k\)}}
-\end{equation}
-
+  a_k \eqdef \|g_k\|_{D_k^{-1}}^2 = g_k^TD_k^{-1}g_k,
+  \qquad
+  c_k \eqdef \frac{1}{1+\sigma_k},
+\end{equation}\todo{$c_k$ is the scaling factor for the Adam step. and important for us.}
+where \(\sigma_k \ge 0\) is the regularization parameter, so that \(c_k \in (0,1]\).
+We use two quadratic models.\todo{The first measures progress using the gradient, the second computes the step using the damped momentum and regularization.}
+The first is the model of R2N with model Hessian \(B_k \eqdef D_k\); it uses the gradient and serves to measure progress:
 \begin{equation}
   \label{eq:r2adam-phi}
-  \text{\tdo{model \(\varphi_k\), used to measure progress}}
+  \varphi_k(s) \eqdef f(x_k) + g_k^Ts + \tfrac12 s^TD_ks.
 \end{equation}
-
+The second replaces the gradient by the damped momentum and adds a regularization in the Adam metric; it serves to compute the step:
 \begin{equation}
   \label{eq:r2adam-psi}
-  \text{\tdo{regularized model \(\psi_k\), used to compute the step}}
+  \psi_k(s) \eqdef f(x_k) + u_k^Ts + \tfrac12 s^TD_ks + \tfrac12\sigma_k\|s\|_{D_k}^2.
 \end{equation}
 
 \begin{lemma}[Closed-form step]
-  \label{lem:r2adam-step}
-  \tdo{statement.}
+  \label{lem:r2adam-step}\todo{do I need to say this or is it obvious? I think it is better said}
+  The model \(\psi_k\) is strictly convex, and its unique minimizer is
   \begin{equation}
     \label{eq:r2adam-step}
-    \text{\tdo{step}}
+    s_k = c_k\,p_k,
+    \qquad
+    p_k \eqdef -D_k^{-1}u_k.
   \end{equation}
+  In particular, \(s_k\) is the Adam step along the damped momentum \(u_k\) with learning rate \(c_k\).
 \end{lemma}
 
 \begin{proof}
-  \tdo{proof.}
+  The Hessian of \(\psi_k\) is \((1+\sigma_k)D_k \succeq (1+\sigma_k)\epsAdam I \succ 0\), and its gradient \(u_k + (1+\sigma_k)D_ks\) vanishes if and only if \(s = -D_k^{-1}u_k/(1+\sigma_k) = c_kp_k\).
 \end{proof}
 
-\begin{definition}[Gradient-related direction in Adam's metric]
+We call \(p_k\) the Adam direction.
+For a fixed direction \(p_k\), the regularization parameter scales the step through \(c_k = 1/(1+\sigma_k)\).
+The direction depends on \(\sigma_k\) only through the damping of \Cref{sec:r2adam-damping}, which allows a larger \(\betasatk{k}\) when \(\sigma_k\) is larger (\Cref{rem:gr-margin}).
+Learning rates between \(10^{-4}\) and \(10^{-2}\) correspond to \(\sigma_k\) between about \(10^4\) and \(10^2\).
+
+R2N calls a direction \(d\) gradient-related if \(g_k^Td \le -\kappa_1\|g_k\|^2\) and \(\|d\| \le \kappa_2\|g_k\|\) for constants \(\kappa_1, \kappa_2 > 0\) independent of \(k\) \citep[Definition~1]{rahbarnia-monnet-orban-2026}.
+We use the same notion in the Adam metric, where steps are measured in \(\|\cdot\|_{D_k}\) and gradients in the dual norm \(\|\cdot\|_{D_k^{-1}}\).
+
+\begin{definition}[Gradient-related direction in the Adam metric]
   \label{def:r2adam-gr}
-  \tdo{definition.}
+  Let \(\kappa_1 > 0\) and \(\kappa_2 > 0\) be independent of \(k\).
+  A direction \(p\) is gradient-related at \(x_k\) in the metric \(D_k\) if
+  \begin{equation*}
+    g_k^Tp \le -\kappa_1\|g_k\|_{D_k^{-1}}^2
+    \quad \text{and} \quad
+    \|p\|_{D_k} \le \kappa_2\|g_k\|_{D_k^{-1}}.
+  \end{equation*}
 \end{definition}
 
-\tdo{relation with R2N's Definition~1.}
+With \(D_k = I\), \Cref{def:r2adam-gr} is Definition~1 of R2N.
+For the Adam direction, \(g_k^Tp_k = -g_k^TD_k^{-1}u_k\) and \(\|p_k\|_{D_k} = \|u_k\|_{D_k^{-1}}\).
+Hence \(p_k\) is gradient-related in the metric \(D_k\) if and only if \(g_k^TD_k^{-1}u_k \ge \kappa_1a_k\) and \(\|u_k\|_{D_k^{-1}} \le \kappa_2a_k^{1/2}\).
+When \(g_k \neq 0\), the cosine of the angle between \(u_k\) and \(g_k\) in the \(D_k^{-1}\) inner product is then at least \(\kappa_1/\kappa_2\).
 
 % =====================================================================
 \section{Step Conditions and Exact Damping}
 \label{sec:r2adam-damping}
 
+R2N requires the step to achieve a fraction of the decrease of its model obtained by a Cauchy step \citep[(9)]{rahbarnia-monnet-orban-2026}, and it replaces a step that is much longer than the Cauchy step by the Cauchy step \citep[Algorithm~4.1]{rahbarnia-monnet-orban-2026}.
+In the Adam metric, the natural Cauchy step is the RMSProp step \(-c_kD_k^{-1}g_k\) (\Cref{lem:r2adam-cauchy}), and the two requirements become the following conditions.
+
 \begin{definition}[Step conditions]
   \label{def:r2adam-sd}
-  \tdo{definition.}
+  Let \(0 < \theta \le \tfrac12\) and \(\kappa_2 \ge 1\) be independent of \(k\).
+  The step \(s_k\) satisfies the step conditions if
   \begin{align}
     \label{eq:r2adam-sd}
-    & \text{\tdo{sufficient decrease}} \\
+    \xi_k \eqdef \varphi_k(0) - \varphi_k(s_k) & \ge \theta\, c_k\, a_k, \\
     \label{eq:r2adam-sb}
-    & \text{\tdo{step bound}}
+    \|s_k\|_{D_k} & \le \kappa_2\, c_k\, a_k^{1/2}.
   \end{align}
 \end{definition}
 
+The first condition is the sufficient-decrease condition of R2N written in the Adam metric, and the second is its safeguard on the length of the step.
+They are the only properties of the step that the convergence analysis of \Cref{sec:r2adam-convergence} uses.\todo{I think for now}
+
 \begin{lemma}[The Cauchy step satisfies the step conditions]
   \label{lem:r2adam-cauchy}
-  \tdo{statement.}
+  For every \(\theta \le \tfrac12\) and \(\kappa_2 \ge 1\), the step \(s_k^{\mathrm{C}} \eqdef -c_kD_k^{-1}g_k\) satisfies~\eqref{eq:r2adam-sd} and~\eqref{eq:r2adam-sb}.
 \end{lemma}
 
 \begin{proof}
-  \tdo{proof.}
+  We have \(\varphi_k(0)-\varphi_k(s_k^{\mathrm{C}}) = c_ka_k - \tfrac12c_k^2a_k = c_ka_k(1-\tfrac12c_k) \ge \tfrac12c_ka_k\) because \(c_k \le 1\), and \(\|s_k^{\mathrm{C}}\|_{D_k} = c_ka_k^{1/2}\).
 \end{proof}
 
+With \(\beta = 0\), the damped momentum~\eqref{eq:gr_Adam} is \(g_k\) and the step~\eqref{eq:r2adam-step} is the Cauchy step, so that the step conditions can always be met.
+To keep as much momentum as possible, we write the damped momentum as a correction of the gradient,
+\begin{equation}
+  \label{eq:u-delta}
+  u_k(\beta) = g_k + \beta\,\delta_k,
+  \qquad
+  \delta_k \eqdef \widehat\mom_{j-1} - g_k,
+\end{equation}
+and we let \(p_k(\beta) \eqdef -D_k^{-1}u_k(\beta)\) and \(s_k(\beta) \eqdef c_kp_k(\beta)\) be the corresponding direction and step~\eqref{eq:r2adam-step}.\todo{this is same as \eqref{eq:gr_Adam}}
+We also define
+\begin{equation}
+  \label{eq:damping-scalars}
+  \omega_k \eqdef g_k^TD_k^{-1}\delta_k
+  \quad \text{and} \quad
+  \chi_k \eqdef \|\delta_k\|_{D_k^{-1}}^2,
+\end{equation}
+so that \(g_k^TD_k^{-1}u_k(\beta) = a_k + \beta\omega_k\) and \(\|u_k(\beta)\|_{D_k^{-1}}^2 = a_k + 2\beta\omega_k + \beta^2\chi_k\).
+
+\begin{lemma}[Step conditions along the damping segment]
+  \label{lem:sc-quadratic}
+  For \(\beta \ge 0\), the step \(s_k(\beta)\) satisfies~\eqref{eq:r2adam-sd} if and only if \(q_{\mathrm{SD}}(\beta) \le 0\), and it satisfies~\eqref{eq:r2adam-sb} if and only if \(q_{\mathrm{SB}}(\beta) \le 0\), where
+  \begin{align*}
+    q_{\mathrm{SD}}(\beta) & \eqdef \tfrac12c_k\chi_k\,\beta^2 - (1-c_k)\,\omega_k\,\beta - (1-\tfrac12c_k-\theta)\,a_k, \\
+    q_{\mathrm{SB}}(\beta) & \eqdef \chi_k\,\beta^2 + 2\omega_k\,\beta - (\kappa_2^2-1)\,a_k.
+  \end{align*}
+  Both polynomials have a nonnegative leading coefficient and are nonpositive at \(\beta = 0\).
+\end{lemma}
+\begin{notebox}{Remark}We only need Corollary~1 for the convergence analysis. but I needed to show that u is well-defined and satisfies the step conditions along the damping segment. I need to reword this section so just read the lemmas but not their proof
+  \end{notebox}
+\begin{proof}\todo{Proof done by AI, I need to reword this}
+  Because \(s_k(\beta) = -c_kD_k^{-1}u_k(\beta)\),
+  \begin{align*}
+    \varphi_k(0) - \varphi_k(s_k(\beta))
+    & = c_k\,g_k^TD_k^{-1}u_k(\beta) - \tfrac12c_k^2\|u_k(\beta)\|_{D_k^{-1}}^2 \\
+    & = c_k(a_k + \beta\omega_k) - \tfrac12c_k^2(a_k + 2\beta\omega_k + \beta^2\chi_k).
+  \end{align*}
+  Dividing~\eqref{eq:r2adam-sd} by \(c_k > 0\) and collecting powers of \(\beta\) gives \(q_{\mathrm{SD}}(\beta) \le 0\).
+  Similarly, \(\|s_k(\beta)\|_{D_k}^2 = c_k^2\|u_k(\beta)\|_{D_k^{-1}}^2\).
+  Because both sides of~\eqref{eq:r2adam-sb} are nonnegative, squaring it and dividing by \(c_k^2\) gives the equivalent inequality \(q_{\mathrm{SB}}(\beta) \le 0\).
+  The leading coefficients \(\tfrac12c_k\chi_k\) and \(\chi_k\) are nonnegative.
+  Finally, \(s_k(0)\) is the Cauchy step of \Cref{lem:r2adam-cauchy}, which satisfies~\eqref{eq:r2adam-sd} and~\eqref{eq:r2adam-sb}, so that \(q_{\mathrm{SD}}(0) \le 0\) and \(q_{\mathrm{SB}}(0) \le 0\) by the two equivalences above.
+\end{proof}
+
+For a polynomial \(q(\beta) = q_2\beta^2 + q_1\beta + q_0\) with \(q_2 \ge 0\) and \(q_0 \le 0\), let
+\begin{equation*}
+  \beta^+(q) \eqdef \sup\{\beta \ge 0 : q(\beta) \le 0\}
+\end{equation*}
+be the largest \(\beta \ge 0\) at which \(q\) is nonpositive.
+It is \(+\infty\) or the largest root of \(q\), and we compute it as
 \begin{equation}
   \label{eq:stable-root}
-  \text{\tdo{\(\mathrm{root}(p,q,r) = \sup\{\beta \ge 0 : p\beta^2+q\beta+r \le 0\}\), stable formula, all cases}}
+  \beta^+(q) =
+  \begin{cases}
+    +\infty & \text{if } q_2 = 0 \text{ and } q_1 \le 0,\\
+    -q_0/q_1 & \text{if } q_2 = 0 \text{ and } q_1 > 0,\\
+    2|q_0|\big/\bigl(q_1+\sqrt{q_1^2+4q_2|q_0|}\bigr) & \text{if } q_2 > 0 \text{ and } q_1 > 0,\\
+    \bigl(-q_1+\sqrt{q_1^2+4q_2|q_0|}\bigr)\big/(2q_2) & \text{if } q_2 > 0 \text{ and } q_1 \le 0.
+  \end{cases}
 \end{equation}
+When \(q_2 > 0\) and either \(q_1 > 0\) or \(q_0 < 0\), multiplying the numerator and the denominator of the last expression by \(q_1+\sqrt{q_1^2+4q_2|q_0|} > 0\) shows that the last two expressions are equal, and~\eqref{eq:stable-root} uses the one that does not subtract nearly equal numbers.
 
 \begin{lemma}[Exact damping]
   \label{lem:exact-damping}
-  \tdo{statement.}
+  Let \(\beta_{\mathrm{SD}} \eqdef \beta^+(q_{\mathrm{SD}})\) and \(\beta_{\mathrm{SB}} \eqdef \beta^+(q_{\mathrm{SB}})\).
+  For \(\beta \ge 0\), the step \(s_k(\beta)\) satisfies~\eqref{eq:r2adam-sd} if and only if \(\beta \le \beta_{\mathrm{SD}}\), and it satisfies~\eqref{eq:r2adam-sb} if and only if \(\beta \le \beta_{\mathrm{SB}}\).
+  Hence
   \begin{equation}
     \label{eq:exact-damping}
-    \text{\tdo{damping coefficient \(\betasatk{k}\)}}
+    \betasatk{k} \eqdef \min\bigl(\beff{j},\,\beta_{\mathrm{SD}},\,\beta_{\mathrm{SB}}\bigr)
   \end{equation}
+  is the largest \(\beta \in [0,\beff{j}]\) for which \(s_k(\beta)\) satisfies the step conditions.
+  In particular, \(\betasatk{k} = \beff{j}\), and \(u_k\) is the Adam momentum~\eqref{eq:beff}, whenever the Adam step \(s_k(\beff{j})\) satisfies the step conditions.
 \end{lemma}
 
 \begin{proof}
-  \tdo{proof.}
+  Let \(q\) be \(q_{\mathrm{SD}}\) or \(q_{\mathrm{SB}}\).
+  By \Cref{lem:sc-quadratic}, it suffices to show that, for \(\beta \ge 0\), \(q(\beta) \le 0\) if and only if \(\beta \le \beta^+(q)\).
+  Because \(q_2 \ge 0\), \(q\) is convex, so the set where \(q \le 0\) is an interval.
+  It contains \(0\) because \(q(0) \le 0\), and it is closed because \(q\) is continuous.
+  Hence its intersection with \([0,\infty)\) is an interval that contains \(0\) and whose supremum is \(\beta^+(q)\), and it contains \(\beta^+(q)\) when \(\beta^+(q)\) is finite.
+  Thus \(\beta \ge 0\) satisfies both step conditions if and only if \(\beta \le \min(\beta_{\mathrm{SD}},\beta_{\mathrm{SB}})\), and the largest such \(\beta\) in \([0,\beff{j}]\) is \(\betasatk{k}\).
+  If \(\beta = \beff{j}\) satisfies both conditions, then \(\beff{j} \le \min(\beta_{\mathrm{SD}},\beta_{\mathrm{SB}})\) and \(\betasatk{k} = \beff{j}\).
 \end{proof}
+
+If \(\chi_k > 0\), both polynomials have a positive leading coefficient, and \(\beta_{\mathrm{SD}}\) and \(\beta_{\mathrm{SB}}\) are finite.
+If \(\chi_k = 0\), then \(\delta_k = 0\), \(\omega_k = 0\) and \(\beta_{\mathrm{SD}} = \beta_{\mathrm{SB}} = +\infty\): the momentum equals the gradient, and every \(\beta\) gives the same step.
+
+\begin{remark}[Role of the damping]
+  \label{rem:damping-role}
+  Without damping, \(u_k\) would be the Adam momentum \(u_k(\beff{j})\) at every iteration.
+  By the proof of \Cref{lem:sc-quadratic}, \eqref{eq:r2adam-sd} is equivalent to \(g_k^TD_k^{-1}u_k \ge \theta a_k + \tfrac12c_k\|u_k\|_{D_k^{-1}}^2\).
+  Hence, if \(g_k^TD_k^{-1}u_k < \theta a_k\), in particular if \(g_k \neq 0\) and \(g_k^TD_k^{-1}u_k \le 0\), no \(\sigma_k \ge 0\) satisfies~\eqref{eq:r2adam-sd}, and one could proceed in one of three ways.
+  \begin{enumerate}
+    \item[(i)] Ignore~\eqref{eq:r2adam-sd} and apply the ratio test.
+    If \(\xi_k = 0\), \(\rho_k\) is undefined.
+    If \(\xi_k < 0\), a step that increases \(f\) gives \(\rho_k > 0\) and may be accepted, and a step that decreases \(f\) gives \(\rho_k < 0\) and is rejected.
+    If \(0 < \xi_k < \theta c_ka_k\), the lower bound on the decrease of \(f\) that \Cref{sec:r2adam-convergence} relies on is lost.
+    \item[(ii)] Reject the step and increase \(\sigma_k\), as after an unsuccessful iteration of R2N.
+    On a rejected iteration, \(x_k\), \(g_k\), \(D_k\) and \(u_k\) do not change, so~\eqref{eq:r2adam-sd} fails again for every later value of \(\sigma_k\): the iterates stall and \(\sigma_k \to \infty\).
+    \item[(iii)] Replace the step by the Cauchy step, as R2N does with a step that is too long.
+    This satisfies the step conditions (\Cref{lem:r2adam-cauchy}), but discards all the momentum.
+  \end{enumerate}
+  Exact damping keeps the Adam momentum whenever the Adam step satisfies the step conditions, and otherwise puts on \(\widehat\mom_{j-1}\) the largest weight \(\betasatk{k} \le \beff{j}\) for which they hold, at the cost given in \Cref{rem:damping-cost}.
+  For example, let \(D_k = I\), \(g_k = (1,0)\), \(\widehat\mom_{j-1} = (-1,1)\), \(\beff{j} = 0.9\), \(\theta = 0.1\), \(\kappa_2 = 2\) and \(c_k = 1\).
+  The Adam momentum \(u_k(\beff{j}) = (-0.8,0.9)\) satisfies \(g_k^Tu_k(\beff{j}) = -0.8 < 0\).
+  Here, \(a_k = 1\), \(\omega_k = -2\) and \(\chi_k = 5\), so that \(\beta_{\mathrm{SD}} = 0.4\), \(\beta_{\mathrm{SB}} \approx 1.27\), \(\betasatk{k} = 0.4\) and \(u_k = (0.2,0.4)\), for which~\eqref{eq:r2adam-sd} holds with equality.
+\end{remark}
 
 \begin{corollary}[Link with gradient-relatedness]
   \label{cor:r2adam-gr}
-  \tdo{statement.}
+  Let \(\kappa_2\) be the constant of~\eqref{eq:r2adam-sb}, and let \(p_k = -D_k^{-1}u_k\) be gradient-related in the metric \(D_k\) (\Cref{def:r2adam-gr}) with constants \(\kappa_1 > \theta\) and \(\kappa_2\).
+  Then~\eqref{eq:r2adam-step} satisfies~\eqref{eq:r2adam-sb} for every \(\sigma_k \ge 0\), and it satisfies~\eqref{eq:r2adam-sd} whenever
+  \begin{equation*}
+    c_k \le \frac{2(\kappa_1-\theta)}{\kappa_2^2},
+    \quad \text{that is,} \quad
+    \sigma_k \ge \frac{\kappa_2^2}{2(\kappa_1-\theta)} - 1.
+  \end{equation*}
+  In particular, if \(\kappa_1 - \tfrac12\kappa_2^2 \ge \theta\), both conditions hold for every \(\sigma_k \ge 0\).
 \end{corollary}
 
 \begin{proof}
-  \tdo{proof.}
+  Because \(s_k = c_kp_k\), \Cref{def:r2adam-gr} gives \(\xi_k = -c_kg_k^Tp_k - \tfrac12c_k^2\|p_k\|_{D_k}^2 \ge c_k(\kappa_1-\tfrac12c_k\kappa_2^2)a_k\), and \(\kappa_1-\tfrac12c_k\kappa_2^2 \ge \theta\) if and only if \(c_k \le 2(\kappa_1-\theta)/\kappa_2^2\).
+  In addition, \(\|s_k\|_{D_k} = c_k\|p_k\|_{D_k} \le \kappa_2c_ka_k^{1/2}\).
+  Finally, \(\kappa_1 - \tfrac12\kappa_2^2 \ge \theta\) gives \(2(\kappa_1-\theta)/\kappa_2^2 \ge 1 \ge c_k\).
 \end{proof}
+
+Conversely, the step conditions imply gradient-relatedness, with the smaller constant \(\kappa_1 = \theta\).
+
+\begin{lemma}[Damped directions are gradient-related]
+  \label{lem:r2adam-gr-damped}
+  If \(s_k = c_kp_k\) satisfies~\eqref{eq:r2adam-sd}--\eqref{eq:r2adam-sb}, then
+  \begin{equation*}
+    g_k^Tp_k \le -\theta\|g_k\|_{D_k^{-1}}^2 - \tfrac12c_k\|p_k\|_{D_k}^2
+    \quad \text{and} \quad
+    \|p_k\|_{D_k} \le \kappa_2\|g_k\|_{D_k^{-1}},
+  \end{equation*}
+  so that \(p_k\) is gradient-related in the metric \(D_k\) (\Cref{def:r2adam-gr}) with \(\kappa_1 = \theta\).
+  In particular, this holds for every \(k\) when \(\betasatk{k}\) is chosen by~\eqref{eq:exact-damping}.
+\end{lemma}
+
+\begin{proof}
+  Because \(s_k = c_kp_k\), we have \(g_k^Ts_k = c_kg_k^Tp_k\) and \(s_k^TD_ks_k = c_k^2\|p_k\|_{D_k}^2\).
+  Hence \(\xi_k = -c_kg_k^Tp_k - \tfrac12c_k^2\|p_k\|_{D_k}^2\).
+  Dividing~\eqref{eq:r2adam-sd} by \(c_k > 0\) gives
+  \begin{equation*}
+    -g_k^Tp_k \ge \theta a_k + \tfrac12c_k\|p_k\|_{D_k}^2,
+  \end{equation*}
+  which is the first inequality because \(a_k = \|g_k\|_{D_k^{-1}}^2\).
+  Dividing~\eqref{eq:r2adam-sb} by \(c_k\) gives \(\|p_k\|_{D_k} \le \kappa_2a_k^{1/2} = \kappa_2\|g_k\|_{D_k^{-1}}\).
+  Since \(\tfrac12c_k\|p_k\|_{D_k}^2 \ge 0\), \(p_k\) satisfies \Cref{def:r2adam-gr} with \(\kappa_1 = \theta\), and \(\theta\) and \(\kappa_2\) do not depend on \(k\).
+  Finally, by \Cref{lem:exact-damping}, \(s_k(\betasatk{k})\) satisfies the step conditions at every iteration.
+\end{proof}
+
+\begin{remark}[Dependence on \(\sigma_k\) and Euclidean constants]
+  \label{rem:gr-margin}
+  \begin{enumerate}
+    \item[(i)] Fix \(\beta \ge 0\).
+    The argument in the proof of \Cref{lem:r2adam-gr-damped} shows that \(s_k(\beta) = c_kp_k(\beta)\) satisfies~\eqref{eq:r2adam-sd} if and only if \(g_k^Tp_k(\beta) \le -\theta a_k - \tfrac12c_k\|p_k(\beta)\|_{D_k}^2\), and~\eqref{eq:r2adam-sb} if and only if \(\|p_k(\beta)\|_{D_k} \le \kappa_2a_k^{1/2}\).
+    Neither \(p_k(\beta)\) nor the second condition depends on \(\sigma_k\), and the margin \(\tfrac12c_k\|p_k(\beta)\|_{D_k}^2\) decreases as \(\sigma_k\) grows.
+    Hence the set of admissible \(\beta\) grows with \(\sigma_k\), \(\betasatk{k}\) is nondecreasing in \(\sigma_k\), and, for small learning rates, the step conditions reduce to gradient-relatedness of \(p_k(\beta)\) with \(\kappa_1 = \theta\).
+    \item[(ii)] Under the assumption of \Cref{lem:H_bounded}, \(\|g_k\|^2/(\Gbar+\epsAdam) \le a_k \le \|g_k\|^2/\epsAdam\) and \(\|p_k\|^2 \le \|p_k\|_{D_k}^2/\epsAdam\).
+    \Cref{lem:r2adam-gr-damped} then gives
+    \begin{equation*}
+      g_k^Tp_k \le -\frac{\theta}{\Gbar+\epsAdam}\,\|g_k\|^2
+      \quad \text{and} \quad
+      \|p_k\| \le \frac{\kappa_2}{\epsAdam}\,\|g_k\|,
+    \end{equation*}
+    so that \(p_k\) is gradient-related in the sense of Definition~1 of R2N, with constants that depend on the bounds \(\epsAdam\) and \(\Gbar+\epsAdam\) of \Cref{lem:H_bounded}.
+    Their ratio \(\kappa_2(\Gbar+\epsAdam)/(\theta\epsAdam)\) is proportional to \((\Gbar+\epsAdam)/\epsAdam\), which bounds the condition number of \(D_k\).
+  \end{enumerate}
+\end{remark}
 
 \begin{remark}[Cost of damping]
   \label{rem:damping-cost}
-  \tdo{no oracle call.}
+  Because \(D_k\) is diagonal, computing \(a_k\), \(\omega_k\) and \(\chi_k\) takes \(O(n)\) operations.
+  Given these scalars, \(\betasatk{k}\) follows from~\eqref{eq:stable-root} and~\eqref{eq:exact-damping} with two scalar square roots and no evaluation of \(f\) or \(\nabla f\).
+  After a rejected step, only \(c_k\) changes: \(a_k\), \(\omega_k\) and \(\chi_k\) are unchanged, \(\betasatk{k}\) is recomputed in \(O(1)\) operations, and so is the predicted decrease \(\xi_k = c_k(a_k+\betasatk{k}\omega_k) - \tfrac12c_k^2(a_k+2\betasatk{k}\omega_k+\betasatk{k}^2\chi_k)\).
 \end{remark}
 
 % =====================================================================
 \section{Algorithm Statement}
 \label{sec:r2adam-alg}
+
+\Cref{alg:r2adam} states \rtwoadam.
+Its step is the minimizer~\eqref{eq:r2adam-step} of \(\psi_k\) with \(\betasatk{k}\) given by~\eqref{eq:exact-damping}, so that the step conditions hold at every iteration, and its update of \(\sigma_k\) is that of R2N \citep[Algorithm~4.1]{rahbarnia-monnet-orban-2026}.
 
 \begin{algorithm}[ht]
   \caption[R2Adam]{%
@@ -498,11 +772,30 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
     \rtwoadam: Adam as a regularized quasi-Newton method.
   }
   \begin{algorithmic}[1]
-    \State \tdo{parameters, initialization, step, ratio, acceptance, moment update, update of \(\sigma_k\).}
+    \State Choose \(\sigma_{\min} \ge 0\), \(0 < \eta_1 \le \eta_2 < 1\), \(0 < \gamma_3 \le 1 < \gamma_1 \le \gamma_2\), \(0 < \theta \le \tfrac12\), \(\kappa_2 \ge 1\), \(\beta_1,\beta_2 \in [0,1)\) and \(\epsAdam > 0\).
+    \State Choose \(x_0 \in \R^n\) and \(\sigma_0 \ge \sigma_{\min}\) with \(\sigma_0 > 0\); set \(\widehat\mom_0 \eqdef 0\), \(v \eqdef 0\), \(j \eqdef 1\) and \(g_0 \eqdef \nabla f(x_0)\).
+    \For{\(k = 0, 1, \dots\)}
+    \State Stop if \(g_k = 0\).
+    \State \(v^+ \eqdef \beta_2v + (1-\beta_2)\,g_k^2\) and \(D_k \eqdef \diag\bigl(\sqrt{v^+/(1-\beta_2^j)}+\epsAdam\bigr)\)
+    \State Compute \(c_k\) by~\eqref{eq:r2adam-ak} and \(\beff{j}\) by~\eqref{eq:beff}
+    \State Compute \(\betasatk{k}\) by~\eqref{eq:exact-damping} and \(u_k \eqdef (1-\betasatk{k})g_k + \betasatk{k}\widehat\mom_{j-1}\)
+    \State \(p_k \eqdef -D_k^{-1}u_k\) and \(s_k \eqdef c_kp_k\) \Comment{Adam step with learning rate \(c_k\)}
+    \State \(\rho_k \eqdef \bigl(f(x_k) - f(x_k+s_k)\bigr)/\bigl(\varphi_k(0)-\varphi_k(s_k)\bigr)\)
+    \If{\(\rho_k \ge \eta_1\)}
+    \State \(x_{k+1} \eqdef x_k + s_k\), \(g_{k+1} \eqdef \nabla f(x_{k+1})\), \(\widehat\mom_j \eqdef u_k\), \(v \eqdef v^+\) and \(j \eqdef j+1\)
+    \Else
+    \State \(x_{k+1} \eqdef x_k\) and \(g_{k+1} \eqdef g_k\)
+    \EndIf
+    \State Update the regularization parameter according to
+    \Statex \hspace{\algorithmicindent}\(\sigma_{k+1} \in \begin{cases} [\gamma_3\sigma_k,\,\sigma_k] & \text{if } \rho_k \ge \eta_2, \\ [\sigma_k,\,\gamma_1\sigma_k] & \text{if } \eta_1 \le \rho_k < \eta_2, \\ [\gamma_1\sigma_k,\,\gamma_2\sigma_k] & \text{if } \rho_k < \eta_1, \end{cases}\)
+    \State and reset \(\sigma_{k+1} \eqdef \max(\sigma_{k+1},\sigma_{\min})\).
+    \EndFor
   \end{algorithmic}
 \end{algorithm}
 
-\tdo{why the moments are updated only on successful iterations.}
+The moments of Adam are updated only on accepted iterations.
+On a rejected iteration, \(x_k\) and \(g_k\) do not change, and updating the moments would enter \(g_k\) into the moving averages once per trial step.
+As a consequence, \(D_k\), \(a_k\), \(\omega_k\) and \(\chi_k\) also remain the same after a rejected iteration, and only \(c_k\) changes (\Cref{rem:damping-cost}).
 
 \begin{table}[ht]
   \centering
@@ -547,16 +840,19 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
   \tdo{proof.}
 \end{proof}
 
+\tdo{read \citet{gratton-sim-toint-2025}, which refines the telescoping-sum argument to bounds of the form \(o(\epsilon^{-2})\) for a given problem, and state whether their conditions hold for \rtwoadam.
+Likely argument, to check against theirs: on a fixed problem, the proof of \Cref{th:r2adam-det} should give \(\sum_{k \in \calS}\|g_k\|^2 < \infty\); if \(\calS(\epsilon)\) denotes the successful iterations before the first \(k\) with \(\|g_k\| \le \epsilon\), then, for every \(N\), \(\epsilon^2|\calS(\epsilon)| \le \epsilon^2N + \sum_{k \in \calS,\, k \ge N}\|g_k\|^2\), whose limit superior as \(\epsilon \to 0\) is at most the tail of a convergent series, so that \(|\calS(\epsilon)| = o(\epsilon^{-2})\); the unsuccessful iterations are then handled by the bound on \(\sigma_k\).}
+
 \begin{corollary}[\Cref{th:r2adam-det} without global Lipschitz continuity]
   \label{cor:r2adam-sublevel}
-  \tdo{statement: bounded sublevel set and \(f\) twice continuously differentiable instead of a globally Lipschitz gradient.}
+  \tdo{statement: bounded sublevel set and \(f\) twice continuously differentiable instead of a globally Lipschitz gradient; a bounded sublevel set already makes \(f\) bounded below, so do not assume \(f \ge \flow\) separately.}
 \end{corollary}
 
 \begin{proof}
   \tdo{proof.}
 \end{proof}
 
-\begin{remark}[What the constants say]
+\begin{remark}[Dependence of the complexity bound on \(\epsAdam\)]
   \label{rem:r2adam-constants}
   \tdo{remark.}
 \end{remark}
@@ -629,7 +925,7 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
 \subsection{Implementation and Benchmark Setup}
 \label{sec:implementation}
 
-\tdo{JSOSolvers.jl, LuxNLPModels.jl, versions, hardware.}
+\tdo{JSOSolvers.jl, LuxNLPModels.jl, versions, hardware; baselines, including at least one learning-rate-free method (DoG or Prodigy).}
 
 \subsection{Algorithm Parameters and Tolerances}
 \label{sec:parameters}
@@ -680,6 +976,8 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
 
 \subsection{Ablations}
 \label{sec:exp-ablations}
+
+\tdo{sanity check on the one-dimensional example of \citet{toint-2023}, on which Adam with a constant learning rate diverges: report what \rtwoadam{} does for several \(\sigma_0\).}
 
 \begin{table}[ht]
   \centering
@@ -840,7 +1138,7 @@ Sets are denoted by uppercase calligraphic letters such as \(\calS\), and their 
   \text{\tdo{trust-region step in the \(\hessa_k\)-norm}}
 \end{equation}
 
-\tdo{\(\infty\)-norm against \(\hessa_k\)-norm.}
+\tdo{\(\infty\)-norm against \(\hessa_k\)-norm; compare with the componentwise radii of ASTR1 \citep{gratton-jerad-toint-2026}, which are set without a ratio test.}
 
 \newpage
 
